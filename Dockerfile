@@ -19,10 +19,11 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 
 FROM node:${NODE_VERSION} AS builder
 WORKDIR /app
-# Defaults are the AletCloud app-hosting addresses, so the image is correct even where the
-# host doesn't pass build args. Override them with --build-arg (or build env) for a custom domain.
+# Defaults are the live AletCloud addresses. AletCloud builds this Dockerfile but does NOT pass
+# app variables as build args, so these defaults are what production gets: change them here
+# (and redeploy) when an address changes, e.g. for a custom domain.
 ARG NEXT_PUBLIC_SITE_URL=https://lenscofeweb.app.aletcloud.com
-ARG NEXT_PUBLIC_API_URL=https://lenscofe-api.app.aletcloud.com
+ARG NEXT_PUBLIC_API_URL=https://lenscofe.app.aletcloud.com
 ARG NEXT_PUBLIC_MEDIA_URL=https://s3.aletcloud.com
 ARG NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=lens_coffee_bot
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
