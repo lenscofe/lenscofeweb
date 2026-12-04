@@ -1,18 +1,18 @@
 import { useId } from "react";
 
-/** The LENS mark: a whole bean with a lens-circle cut from its shoulder (concept A, "Focus"). */
+/** The LENS bean. Its centre crease is drawn as the S of LENS, so it doubles as the last letter of the logo. */
 export function Glyph({
   className,
   title,
 }: {
   className?: string;
-  /** Provide for a standalone logo; omit when decorative next to the wordmark. */
+  /** Provide for a standalone logo; omit when decorative. */
   title?: string;
 }) {
   const maskId = useId();
   return (
     <svg
-      viewBox="0 0 40 44"
+      viewBox="2 2 28 40"
       className={className}
       role={title ? "img" : undefined}
       aria-label={title}
@@ -20,16 +20,35 @@ export function Glyph({
     >
       <defs>
         <mask id={maskId}>
-          <rect width="40" height="44" fill="#fff" />
-          <circle cx="31" cy="9" r="8" fill="#000" />
-          <path d="M20 8c-5 6-5 12 0 18s5 11 0 16" fill="none" stroke="#000" strokeWidth="2.6" />
+          <rect width="32" height="44" fill="#fff" />
+          <path
+            d="M21 5C12 5 11 15 16 22C21 29 20 39 11 39"
+            fill="none"
+            stroke="#000"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
         </mask>
       </defs>
-      <ellipse cx="20" cy="24" rx="15" ry="19" fill="currentColor" mask={`url(#${maskId})`} />
+      <ellipse cx="16" cy="22" rx="14" ry="20" fill="currentColor" mask={`url(#${maskId})`} />
     </svg>
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
-  return <span className={`font-semibold tracking-[0.3em] ${className ?? ""}`}>LENS</span>;
+/**
+ * The full logo: "LEN" with the bean as its S. Sized by font-size, so set a text size class.
+ * Decorative unless `title` is given (e.g. when it is the only content of a link, label the link).
+ */
+export function Wordmark({ className, title }: { className?: string; title?: string }) {
+  return (
+    <span
+      role={title ? "img" : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      className={`inline-flex items-center leading-none font-semibold tracking-[0.3em] ${className ?? ""}`}
+    >
+      LEN
+      <Glyph className="h-[1em] w-[0.7em]" />
+    </span>
+  );
 }

@@ -21,7 +21,7 @@ export function BannerSection({
   const gold = content.tone === "gold";
   return (
     <section className={cn("px-5 py-20 md:py-28", BANNER_TONES[content.tone])}>
-      <div className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-12">
+      <div className="reveal mx-auto flex max-w-[1100px] flex-wrap items-center gap-12">
         <div className="min-w-0 flex-[1_1_420px]">
           {content.eyebrow && (
             <p className={cn("eyebrow", gold ? "text-gold" : "opacity-70")}>{content.eyebrow}</p>
@@ -76,7 +76,7 @@ export function TextImageSection({
     <section className="bg-ink">
       <div
         className={cn(
-          "container-lens flex flex-wrap items-center gap-14 py-20 md:py-28",
+          "container-lens reveal flex flex-wrap items-center gap-14 py-20 md:py-28",
           content.imageSide === "right" && "flex-row-reverse",
         )}
       >
@@ -117,7 +117,7 @@ export function GallerySection({
   if (images.length === 0) return null;
   return (
     <section className="bg-ink py-20">
-      <div className="container-lens">
+      <div className="container-lens reveal">
         {content.title && (
           <h2 className="mb-10 text-center text-[clamp(32px,5vw,52px)] font-bold tracking-[-0.04em]">
             {content.title}
@@ -175,7 +175,7 @@ export function FaqSection({ content }: { content: SectionContentMap["faq"] }) {
   if (content.items.length === 0) return null;
   return (
     <section className="bg-mist text-graphite px-5 py-20">
-      <div className="mx-auto max-w-[760px]">
+      <div className="reveal mx-auto max-w-[760px]">
         {content.title && (
           <h2 className="mb-8 text-[clamp(32px,5vw,48px)] font-bold tracking-[-0.04em]">
             {content.title}
@@ -221,7 +221,9 @@ export function VisitSection({
       id="visit"
       className="bg-mist text-graphite scroll-mt-12 px-5 py-20 text-center md:py-24"
     >
-      <h2 className="text-[clamp(32px,5vw,56px)] font-bold tracking-[-0.04em]">{content.title}</h2>
+      <h2 className="reveal text-[clamp(32px,5vw,56px)] font-bold tracking-[-0.04em]">
+        {content.title}
+      </h2>
       <p className="text-fog mt-3.5 text-[17px] leading-relaxed md:text-[21px]">
         {details.join(" · ")}
       </p>

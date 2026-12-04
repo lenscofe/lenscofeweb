@@ -11,6 +11,8 @@ export type SectionContentMap = {
   [K in SectionType]: Extract<LiveSection, { type: K }>["content"];
 };
 export type ShopSettings = Schemas["ShopSettings"];
+export type PublicPage = Schemas["PublicPage"];
+export type ProductDetails = Schemas["ProductDetails"];
 export type PublicOrder = Schemas["PublicOrder"];
 export type OrderStatus = Schemas["OrderStatus"];
 export type Fulfillment = Schemas["Fulfillment"];

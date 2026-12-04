@@ -2,6 +2,7 @@ import type { ShopSettings } from "@/api/types";
 import type { CatalogProduct } from "@/api/types";
 import type { LiveSection } from "@/api/types";
 import { BusinessSection } from "./sections/business";
+import { FeaturesSection } from "./sections/features";
 import { HeroSection } from "./sections/hero";
 import { ProductTilesSection } from "./sections/product-tiles";
 import { RoastCompareSection } from "./sections/roast-compare";
@@ -13,6 +14,8 @@ import {
   TextImageSection,
   VisitSection,
 } from "./sections/simple-sections";
+import { StatsSection } from "./sections/stats";
+import { TestimonialsSection } from "./sections/testimonials";
 
 /** Maps each published section to its component (image fields arrive as absolute URLs). Adding a section type = schema + component + one case. */
 export function SectionRenderer({
@@ -62,5 +65,11 @@ export function SectionRenderer({
       return <FaqSection content={section.content} />;
     case "visit":
       return <VisitSection content={section.content} settings={settings} />;
+    case "features":
+      return <FeaturesSection content={section.content} />;
+    case "testimonials":
+      return <TestimonialsSection content={section.content} />;
+    case "stats":
+      return <StatsSection content={section.content} />;
   }
 }

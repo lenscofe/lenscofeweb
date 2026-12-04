@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Glyph } from "@/components/brand/glyph";
+import { Wordmark } from "@/components/brand/glyph";
 import { ButtonLink } from "@/components/ui/button";
 import type { SectionContentMap } from "@/api/types";
 
@@ -47,7 +47,7 @@ export function HeroSection({
           />
         ) : (
           <div className="text-mist flex h-full items-center justify-center">
-            <Glyph className="w-[18%]" />
+            <Wordmark className="text-[clamp(22px,6vw,34px)]" />
           </div>
         )}
       </div>

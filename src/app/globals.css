@@ -48,9 +48,10 @@
   margin-inline: auto;
   width: 100%;
   max-width: 1240px;
-  padding-inline: 1.25rem;
+  /* The page runs edge to edge (viewport-fit=cover): keep content clear of notches in landscape. */
+  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
   @variant md {
-    padding-inline: 2rem;
+    padding-inline: max(2rem, env(safe-area-inset-left)) max(2rem, env(safe-area-inset-right));
   }
 }
 
@@ -59,4 +60,24 @@
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+/* ── Scroll reveal ──────────────────────────────────────────────
+   Progressive enhancement: browsers with scroll-driven animations fade content up as it
+   enters the viewport. Everyone else (and anyone who prefers reduced motion) sees it as is. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 220px;
+    }
+  }
 }

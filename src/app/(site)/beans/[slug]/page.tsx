@@ -3,11 +3,31 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getProductBySlug } from "@/api/server";
+import { getCatalog, getProductBySlug } from "@/api/server";
 import { BagArt } from "@/components/site/bag-art";
 import { BuyPanel } from "@/components/site/buy-panel";
+import {
+  BrewGuide,
+  BrewMethodChips,
+  FlavourMeters,
+  ProductGallery,
+  RelatedCoffees,
+  SectionLabel,
+} from "@/components/site/product-sections";
+import { StickyBuyBar } from "@/components/site/sticky-buy-bar";
+import { publicEnv } from "@/env";
+import { formatEtb } from "@/lib/money";
+import {
+  flavourScales,
+  pickRelated,
+  priceRange,
+  productJsonLd,
+  splitLastWord,
+  toJsonLd,
+} from "@/lib/product";
 
 const ROAST = { light: "Light roast", medium: "Medium roast", dark: "Dark roast" } as const;
+const BUY_PANEL_ID = "buy";
 
 export async function generateMetadata({ params }: PageProps<"/beans/[slug]">): Promise<Metadata> {
   await connection();
@@ -17,6 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/beans/[slug]">): 
   return {
     title: `${product.name} — ${ROAST[product.roast]}`,
     description: `${product.tagline} ${product.description}`.trim(),
+    alternates: { canonical: `/beans/${product.slug}` },
     openGraph: product.imageUrl ? { images: [product.imageUrl] } : undefined,
   };
 }
@@ -32,15 +53,33 @@ export default function ProductPage({ params }: PageProps<"/beans/[slug]">) {
 async function Product({ params }: Pick<PageProps<"/beans/[slug]">, "params">) {
   await connection();
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const [product, catalog] = await Promise.all([getProductBySlug(slug), getCatalog()]);
   if (!product) notFound();
 
+  const { details } = product;
   const facts = [
     ["Region", product.region],
     ["Process", product.process],
     ["Altitude", product.altitude],
     ["Variety", product.variety],
-  ].filter((f): f is [string, string] => Boolean(f[1]));
+    ["Producer", details.producer],
+    ["Harvest", details.harvest],
+  ].filter((f): f is [string, string] => Boolean(f[1]?.trim()));
+
+  const scales = flavourScales(details);
+  const methods = details.brewMethods.filter((m) => m.trim());
+  const gallery = details.gallery.filter((g) => g.image);
+  const related = pickRelated(catalog, product);
+  const range = priceRange(product.variants);
+  const fromPrice = product.fromPriceCents ?? range?.low ?? null;
+  const [storyHead, storyLast] = details.storyTitle.trim()
+    ? splitLastWord(details.storyTitle)
+    : ["Grown at the edge of the ", "clouds."];
+
+  // Sections are numbered in the order they appear; optional ones drop out of the count.
+  const hasFlavour = scales.length > 0 || methods.length > 0;
+  const numbered = ["Origin", hasFlavour && "Flavour", "Brew guide", gallery.length && "Gallery"];
+  const number = (name: string) => numbered.filter(Boolean).indexOf(name) + 1;
 
   return (
     <div className="bg-[#0A0A0A]">
@@ -90,17 +129,25 @@ async function Product({ params }: Pick<PageProps<"/beans/[slug]">, "params">) {
               </p>
             )}
           </div>
-          <BuyPanel product={product} />
+          <div
+            id={BUY_PANEL_ID}
+            tabIndex={-1}
+            aria-label="Buy"
+            role="region"
+            className="scroll-mt-20 focus:outline-none"
+          >
+            <BuyPanel product={product} />
+          </div>
         </div>
       </section>
 
       <section className="border-t border-[#1F1F1F]">
         <div className="container-lens flex flex-wrap gap-14 py-20 md:py-24">
-          <div className="min-w-0 flex-[1_1_340px]">
-            <p className="text-fog text-xs tracking-[0.2em]">01 — ORIGIN</p>
+          <div className="reveal min-w-0 flex-[1_1_340px]">
+            <SectionLabel index={number("Origin")}>Origin</SectionLabel>
             <h2 className="mt-4 text-[clamp(36px,5vw,52px)] leading-none font-bold tracking-[-0.04em]">
-              Grown at the edge of the{" "}
-              <span className="font-serif font-normal italic">clouds.</span>
+              {storyHead}
+              <span className="font-serif font-normal italic">{storyLast}</span>
             </h2>
             {product.description && (
               <p className="text-ash mt-5 max-w-[440px] text-[17px] leading-relaxed">
@@ -108,36 +155,84 @@ async function Product({ params }: Pick<PageProps<"/beans/[slug]">, "params">) {
               </p>
             )}
           </div>
-          <dl className="border-charcoal grid min-w-0 flex-[1_1_440px] grid-cols-2 border-t">
-            {facts.map(([k, v]) => (
-              <div key={k} className="border-charcoal border-b py-5">
-                <dt className="text-fog text-xs tracking-[0.12em] uppercase">{k}</dt>
-                <dd className="mt-1.5 text-[22px] font-semibold tracking-[-0.02em]">{v}</dd>
-              </div>
-            ))}
-          </dl>
+          {facts.length > 0 && (
+            <dl className="border-charcoal reveal grid min-w-0 flex-[1_1_440px] grid-cols-2 content-start border-t">
+              {facts.map(([k, v]) => (
+                <div key={k} className="border-charcoal border-b py-5 pr-4">
+                  <dt className="text-fog text-xs tracking-[0.12em] uppercase">{k}</dt>
+                  <dd className="mt-1.5 text-[22px] font-semibold tracking-[-0.02em]">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </section>
 
+      {hasFlavour && (
+        <section className="border-t border-[#1F1F1F]">
+          <div className="container-lens flex flex-wrap gap-14 py-20 md:py-24">
+            <div className="reveal min-w-0 flex-[1_1_340px]">
+              <SectionLabel index={number("Flavour")}>Flavour</SectionLabel>
+              <h2 className="mt-4 text-[clamp(36px,5vw,52px)] leading-none font-bold tracking-[-0.04em]">
+                In the <span className="font-serif font-normal italic">cup.</span>
+              </h2>
+              {methods.length > 0 && (
+                <div className="mt-8">
+                  <p className="text-ash mb-3 text-[13px]">Brews well with</p>
+                  <BrewMethodChips methods={methods} />
+                </div>
+              )}
+            </div>
+            {scales.length > 0 && (
+              <div className="reveal min-w-0 flex-[1_1_440px]">
+                <FlavourMeters scales={scales} />
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="border-t border-[#1F1F1F]">
         <div className="container-lens py-20 md:py-24">
-          <p className="text-fog text-xs tracking-[0.2em]">02 — BREW GUIDE</p>
-          <ol className="mt-10 grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-            {[
-              ["i.", "15 g", "Whole beans, ground just before brewing"],
-              ["ii.", "250 ml", "Water at 93 °C"],
-              ["iii.", "0:45", "Bloom with 40 ml, then pour slowly"],
-              ["iv.", "3:00", "Total brew time"],
-            ].map(([n, v, k]) => (
-              <li key={n} className="rounded-[22px] border border-[#1F1F1F] bg-[#141414] p-7">
-                <p className="text-accent font-serif text-[40px] italic">{n}</p>
-                <p className="mt-3.5 text-[28px] font-bold tracking-[-0.03em]">{v}</p>
-                <p className="text-ash mt-1.5 text-sm">{k}</p>
-              </li>
-            ))}
-          </ol>
+          <SectionLabel index={number("Brew guide")}>Brew guide</SectionLabel>
+          <BrewGuide steps={details.brewGuide.filter((s) => s.value.trim() || s.label.trim())} />
         </div>
       </section>
+
+      {gallery.length > 0 && (
+        <section className="border-t border-[#1F1F1F]">
+          <div className="container-lens py-20 md:py-24">
+            <SectionLabel index={number("Gallery")}>Gallery</SectionLabel>
+            <ProductGallery images={gallery} name={product.name} />
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section className="border-t border-[#1F1F1F]">
+          <div className="container-lens py-20 md:py-24">
+            <h2 className="reveal text-[clamp(32px,4.5vw,48px)] leading-none font-bold tracking-[-0.04em]">
+              You might also <span className="font-serif font-normal italic">like.</span>
+            </h2>
+            <RelatedCoffees products={related} />
+          </div>
+        </section>
+      )}
+
+      {product.variants.length > 0 && (
+        <StickyBuyBar
+          targetId={BUY_PANEL_ID}
+          name={product.name}
+          price={fromPrice !== null ? `From ${formatEtb(fromPrice)}` : null}
+        />
+      )}
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: toJsonLd(productJsonLd(product, `${publicEnv.siteUrl}/beans/${product.slug}`)),
+        }}
+      />
     </div>
   );
 }

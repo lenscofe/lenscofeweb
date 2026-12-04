@@ -1,8 +1,9 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getShopSettings } from "@/api/server";
+import { getPages, getShopSettings } from "@/api/server";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { pageNavItems } from "@/lib/site";
 
 /**
  * Pages render at request time from cached API data (see src/api/server.ts), so the build never
@@ -30,15 +31,17 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
 
 async function Header() {
   await connection();
-  const { announcement } = await getShopSettings();
+  const [{ announcement }, pages] = await Promise.all([getShopSettings(), getPages()]);
   return (
     <SiteHeader
       announcement={announcement.enabled && announcement.text ? announcement.text : null}
+      pages={pageNavItems(pages)}
     />
   );
 }
 
 async function Footer() {
   await connection();
-  return <SiteFooter settings={await getShopSettings()} />;
+  const [settings, pages] = await Promise.all([getShopSettings(), getPages()]);
+  return <SiteFooter settings={settings} pages={pages} />;
 }
