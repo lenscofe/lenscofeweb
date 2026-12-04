@@ -19,9 +19,11 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 
 FROM node:${NODE_VERSION} AS builder
 WORKDIR /app
-ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
-ARG NEXT_PUBLIC_API_URL=http://localhost:4000
-ARG NEXT_PUBLIC_MEDIA_URL=http://localhost:9010/lens-media
+# Defaults are the AletCloud app-hosting addresses, so the image is correct even where the
+# host doesn't pass build args. Override them with --build-arg (or build env) for a custom domain.
+ARG NEXT_PUBLIC_SITE_URL=https://lenscofeweb.app.aletcloud.com
+ARG NEXT_PUBLIC_API_URL=https://lenscofe-api.app.aletcloud.com
+ARG NEXT_PUBLIC_MEDIA_URL=https://s3.aletcloud.com
 ARG NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=lens_coffee_bot
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} \
     NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
@@ -45,6 +47,7 @@ COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["node", "server.js"]
+# Kubernetes-based hosts set HOSTNAME to the pod name; bind every interface regardless.
+CMD ["sh", "-c", "HOSTNAME=0.0.0.0 exec node server.js"]
