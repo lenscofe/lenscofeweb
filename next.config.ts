@@ -12,7 +12,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   // Self-contained server bundle for Docker / AletCloud app hosting.
-  output: "standalone",
+  // The Docker image runs the standalone server (NEXT_OUTPUT=standalone is set in the Dockerfile).
+  // Buildpack hosts such as AletCloud run `next start`, which needs the regular build output.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
