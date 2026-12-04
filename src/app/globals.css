@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* ── LENS design tokens ─────────────────────────────────────── */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  --color-ink: #000000;
+  --color-graphite: #1d1d1f;
+  --color-charcoal: #2c2c2e;
+  --color-smoke: #3a3a3c;
+  --color-fog: #6e6e73;
+  --color-ash: #a1a1a6;
+  --color-silver: #d2d2d7;
+  --color-mist: #f5f5f7;
+  --color-paper: #fbfbfd;
+
+  --color-accent: #e8794f;
+  --color-accent-hover: #ff9a70;
+  --color-accent-strong: #b5532e;
+  --color-gold: #c8a96a;
+  --color-gold-light: #e7d3a3;
+
+  --tracking-display: -0.04em;
+  --tracking-tight-2: -0.03em;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-ink text-mist font-sans;
+    letter-spacing: -0.011em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: #000;
+  }
+}
+
+@utility container-lens {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1240px;
+  padding-inline: 1.25rem;
+  @variant md {
+    padding-inline: 2rem;
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}

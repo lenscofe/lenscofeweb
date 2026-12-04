@@ -1,0 +1,19 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# testing
+/coverage
+
+# misc
+.DS_Store
+*.log
+
+# Secrets: never commit real environment files.
+.env*
+!.env.example
