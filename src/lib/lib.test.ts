@@ -21,3 +21,23 @@ describe("order status timeline", () => {
     expect(canTransition("completed", "cancelled", "pickup")).toBe(false);
   });
 });
+
+describe("toFormError", () => {
+  const body = (fields: Record<string, string>) => ({
+    error: { code: "validation_failed", message: "Please check the highlighted fields.", fields },
+  });
+  it("keeps the message when every problem has an input to highlight", async () => {
+    const { toFormError } = await import("@/api/browser");
+    expect(toFormError(body({ phone: "Bad phone" }), undefined, ["phone"]).message).toBe(
+      "Please check the highlighted fields.",
+    );
+  });
+  it("spells out problems the form can't highlight", async () => {
+    const { toFormError } = await import("@/api/browser");
+    const r = toFormError(body({ phone: "Bad phone", items: "Your bag is empty" }), undefined, [
+      "phone",
+    ]);
+    expect(r.message).toBe("Please check the highlighted fields. Your bag is empty");
+    expect(r.fields?.phone).toBe("Bad phone");
+  });
+});

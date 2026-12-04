@@ -68,7 +68,7 @@ export function Checkout({
           router.push(`/order/${data.code}?new=1`);
           return;
         }
-        const failure = toFormError(error, response);
+        const failure = toFormError(error, response, ["name", "phone", "deliveryAddress", "notes"]);
         setErrors(failure.fields ?? {});
         setMessage(failure.message);
       } catch {

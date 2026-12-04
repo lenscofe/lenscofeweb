@@ -30,7 +30,17 @@ async function submitBulkRequest(_prev: FormState, formData: FormData): Promise<
         status: "success",
         message: "Thanks! We'll call you within one business day with a quote.",
       };
-    return { status: "error", ...toFormError(error, response) };
+    return {
+      status: "error",
+      ...toFormError(error, response, [
+        "businessName",
+        "contactName",
+        "phone",
+        "quantityKg",
+        "coffeePreference",
+        "notes",
+      ]),
+    };
   } catch {
     return { status: "error", ...toFormError(undefined) };
   }
