@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -14,11 +15,14 @@ export function Checkout({
   freeDeliveryThresholdCents,
   pickupText,
   acceptingOrders,
+  photos = {},
 }: {
   deliveryFeeCents: number;
   freeDeliveryThresholdCents: number;
   pickupText: string;
   acceptingOrders: boolean;
+  /** Coffee slug → photo URL, from the live catalogue. */
+  photos?: Record<string, string>;
 }) {
   const router = useRouter();
   const { lines, count, subtotalCents } = useCart();
@@ -86,10 +90,20 @@ export function Checkout({
           {lines.map((l) => (
             <li key={l.variantId} className="flex items-center gap-4 p-4">
               <span
-                className="size-14 shrink-0 rounded-xl"
+                className="relative size-14 shrink-0 overflow-hidden rounded-xl"
                 style={{ background: l.bagColor }}
                 aria-hidden
-              />
+              >
+                {photos[l.productSlug] && (
+                  <Image
+                    src={photos[l.productSlug]!}
+                    alt=""
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                )}
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[17px] font-semibold">{l.productName}</p>
                 <p className="text-ash text-[13px]">
