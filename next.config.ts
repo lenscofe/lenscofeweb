@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
-/** Host that serves product and homepage images (object storage). Read at build time. */
-const media = process.env.NEXT_PUBLIC_MEDIA_URL ? new URL(process.env.NEXT_PUBLIC_MEDIA_URL) : null;
+/**
+ * Host that serves product and homepage images (object storage).
+ * Defaults to AletCloud object storage, so images the admin uploads still show if the
+ * variable is missing. Only the host is matched (any bucket path on it): a bucket name
+ * that doesn't match the setting exactly used to make every uploaded image fail.
+ */
+const media = new URL(process.env.NEXT_PUBLIC_MEDIA_URL || "https://s3.aletcloud.com");
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -28,16 +33,14 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    remotePatterns: media
-      ? [
-          {
-            protocol: media.protocol.replace(":", "") as "http" | "https",
-            hostname: media.hostname,
-            port: media.port,
-            pathname: `${media.pathname.replace(/\/$/, "")}/**`,
-          },
-        ]
-      : [],
+    remotePatterns: [
+      {
+        protocol: media.protocol.replace(":", "") as "http" | "https",
+        hostname: media.hostname,
+        port: media.port,
+        pathname: "/**",
+      },
+    ],
   },
   async headers() {
     return [
