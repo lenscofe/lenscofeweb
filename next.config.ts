@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // Inside AletCloud, s3.aletcloud.com resolves to an internal address, and Next.js
+    // refuses to optimise images from private IPs unless this is on (every admin-uploaded
+    // image returned 400). Safe here: remotePatterns limits the optimiser to the storage host.
+    dangerouslyAllowLocalIP: true,
     remotePatterns: [
       {
         protocol: media.protocol.replace(":", "") as "http" | "https",
