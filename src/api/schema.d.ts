@@ -2192,7 +2192,7 @@ export interface paths {
         };
       };
     };
-    /** Save shop settings (live immediately). Leave `footer` out to keep the saved footer (the footer has its own save). */
+    /** Save shop settings (live immediately). The footer is not changed here: it has its own save (PUT /settings/footer). */
     put: {
       parameters: {
         query?: never;
@@ -2243,66 +2243,6 @@ export interface paths {
             };
             /** @default true */
             acceptingOrders: boolean;
-            footer?: {
-              /**
-               * @default Fresh Ethiopian coffee,
-               *     roasted in Addis Ababa.
-               */
-              headline: string;
-              /** @default Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground. */
-              text: string;
-              /** @default Order on Telegram */
-              buttonLabel: string;
-              /** @default  */
-              buttonHref: string;
-              /** @default true */
-              showOpenNow: boolean;
-              /**
-               * @default [
-               *       {
-               *         "title": "Shop",
-               *         "links": [
-               *           {
-               *             "label": "Beans",
-               *             "href": "/#beans"
-               *           },
-               *           {
-               *             "label": "Compare roasts",
-               *             "href": "/#roast"
-               *           },
-               *           {
-               *             "label": "Business",
-               *             "href": "/#business"
-               *           },
-               *           {
-               *             "label": "Visit",
-               *             "href": "/#visit"
-               *           },
-               *           {
-               *             "label": "Your bag",
-               *             "href": "/bag"
-               *           }
-               *         ]
-               *       }
-               *     ]
-               */
-              columns: {
-                title: string;
-                /** @default [] */
-                links: {
-                  label: string;
-                  href: string;
-                }[];
-              }[];
-              /** @default true */
-              showPages: boolean;
-              /** @default true */
-              showSocials: boolean;
-              /** @default true */
-              bigWordmark: boolean;
-              /** @default Roasted in Ethiopia. */
-              note: string;
-            };
           };
         };
       };
