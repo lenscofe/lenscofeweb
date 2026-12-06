@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import createClient from "openapi-fetch";
 import { publicEnv } from "@/env";
 import type { paths } from "./schema";
+import type { ImageStyle, SectionDesign } from "@/lib/design";
 import type { CatalogProduct, LiveSection, PublicOrder, PublicPage, ShopSettings } from "./types";
 
 /**
@@ -64,6 +65,100 @@ function withDetails(p: CatalogProduct): CatalogProduct {
   return { ...p, details: { ...EMPTY_DETAILS, ...(p.details ?? {}) } };
 }
 
+/* An API from before the design controls and footer settings existed sends sections without
+   `design`/`imageStyle` and settings without `footer`. Fill the same defaults the API uses, so the
+   site can deploy first and still render the original look. */
+const DEFAULT_DESIGN: SectionDesign = {
+  background: "auto",
+  backgroundImage: null,
+  overlay: 55,
+  spacing: "auto",
+  align: "auto",
+  headingSize: "auto",
+  animation: "auto",
+  anchor: "",
+  hideOn: "none",
+};
+const DEFAULT_IMAGE_STYLE: ImageStyle = {
+  focusX: 50,
+  focusY: 50,
+  fit: "cover",
+  size: "medium",
+  shape: "auto",
+  corners: "auto",
+  overlay: 45,
+};
+const IMAGE_STYLE_TYPES = new Set<LiveSection["type"]>([
+  "hero",
+  "banner",
+  "text_image",
+  "telegram",
+]);
+
+function withDesign(section: LiveSection): LiveSection {
+  const c = section.content as Record<string, unknown>;
+  const content: Record<string, unknown> = {
+    ...c,
+    design: { ...DEFAULT_DESIGN, ...((c.design as object | undefined) ?? {}) },
+  };
+  if (IMAGE_STYLE_TYPES.has(section.type))
+    content.imageStyle = {
+      ...DEFAULT_IMAGE_STYLE,
+      ...((c.imageStyle as object | undefined) ?? {}),
+    };
+  if (section.type === "gallery") {
+    content.layout ??= "grid";
+    content.columns ??= "3";
+    content.shape ??= "square";
+    content.images = ((c.images as object[] | undefined) ?? []).map((i) => ({
+      focusX: 50,
+      focusY: 50,
+      ...i,
+    }));
+  }
+  return { ...section, content } as LiveSection;
+}
+
+/** Defaults filled in, and a link name used twice kept only on the first section (ids must be unique). */
+function prepareSections(sections: LiveSection[]): LiveSection[] {
+  const seen = new Set<string>();
+  return sections.map((raw) => {
+    const section = withDesign(raw);
+    const anchor = section.content.design.anchor;
+    if (!anchor) return section;
+    if (!seen.has(anchor)) {
+      seen.add(anchor);
+      return section;
+    }
+    const design = { ...section.content.design, anchor: "" };
+    return { ...section, content: { ...section.content, design } } as LiveSection;
+  });
+}
+
+const DEFAULT_FOOTER: ShopSettings["footer"] = {
+  headline: "Fresh Ethiopian coffee,\nroasted in Addis Ababa.",
+  text: "Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground.",
+  buttonLabel: "Order on Telegram",
+  buttonHref: "",
+  showOpenNow: true,
+  columns: [
+    {
+      title: "Shop",
+      links: [
+        { label: "Beans", href: "/#beans" },
+        { label: "Compare roasts", href: "/#roast" },
+        { label: "Business", href: "/#business" },
+        { label: "Visit", href: "/#visit" },
+        { label: "Your bag", href: "/bag" },
+      ],
+    },
+  ],
+  showPages: true,
+  showSocials: true,
+  bigWordmark: true,
+  note: "Roasted in Ethiopia.",
+};
+
 export async function getCatalog(): Promise<CatalogProduct[]> {
   "use cache";
   cacheTag(TAGS.catalog);
@@ -95,7 +190,7 @@ export async function getHomeSections(): Promise<LiveSection[]> {
     api().GET("/v1/pages/{page}", { params: { path: { page: "home" } } }),
   );
   if (!data) throw new ApiUnavailableError("/v1/pages/home", response.status);
-  return data.sections;
+  return prepareSections(data.sections);
 }
 
 /** Published custom pages, for the menu, footer and sitemap. */
@@ -125,7 +220,7 @@ export async function getPage(
   );
   if (response.status === 404) return null;
   if (!data) throw new ApiUnavailableError("/v1/pages/{page}", response.status);
-  return data.page ? { page: data.page, sections: data.sections } : null;
+  return data.page ? { page: data.page, sections: prepareSections(data.sections) } : null;
 }
 
 export async function getShopSettings(): Promise<ShopSettings> {
@@ -134,7 +229,7 @@ export async function getShopSettings(): Promise<ShopSettings> {
   cacheLife("days");
   const { data, response } = await safe("/v1/settings", api().GET("/v1/settings"));
   if (!data) throw new ApiUnavailableError("/v1/settings", response.status);
-  return data;
+  return { ...data, footer: { ...DEFAULT_FOOTER, ...(data.footer ?? {}) } };
 }
 
 /** Never cached: customers refresh this page to follow their order. */

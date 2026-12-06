@@ -1,4 +1,5 @@
 import type { SectionContentMap } from "@/api/types";
+import { spacing, surface } from "@/lib/design";
 import { cn } from "@/lib/utils";
 
 const COLUMNS: Record<number, string> = {
@@ -13,10 +14,13 @@ export function StatsSection({ content }: { content: SectionContentMap["stats"] 
   if (items.length === 0) return null;
 
   return (
-    <section aria-label={content.title || undefined} className="bg-ink py-20 md:py-24">
+    <section
+      aria-label={content.title || undefined}
+      className={cn(surface(content.design, "bg-ink"), spacing(content.design, "py-20 md:py-24"))}
+    >
       <div className="container-lens">
         {content.title && (
-          <h2 className="reveal max-w-[720px] text-[clamp(32px,4.5vw,48px)] leading-[1.05] font-bold tracking-[-0.04em]">
+          <h2 className="sec-head reveal max-w-[720px] text-[calc(clamp(32px,4.5vw,48px)*var(--hs,1))] leading-[1.05] font-bold tracking-[-0.04em]">
             {content.title}
           </h2>
         )}

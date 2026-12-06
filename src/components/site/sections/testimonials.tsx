@@ -1,4 +1,5 @@
 import type { SectionContentMap } from "@/api/types";
+import { spacing, surface } from "@/lib/design";
 import { cn } from "@/lib/utils";
 
 type Item = SectionContentMap["testimonials"]["items"][number];
@@ -9,12 +10,18 @@ export function TestimonialsSection({ content }: { content: SectionContentMap["t
   const single = items.length === 1;
 
   return (
-    <section aria-label={content.title || undefined} className="bg-[#0A0A0A] py-20 md:py-28">
+    <section
+      aria-label={content.title || undefined}
+      className={cn(
+        surface(content.design, "bg-[#0A0A0A]"),
+        spacing(content.design, "py-20 md:py-28"),
+      )}
+    >
       <div className="container-lens">
         {content.title && (
           <h2
             className={cn(
-              "reveal text-[clamp(36px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.04em]",
+              "sec-head reveal text-[calc(clamp(36px,5vw,56px)*var(--hs,1))] leading-[1.02] font-bold tracking-[-0.04em]",
               single && "text-center",
             )}
           >
@@ -57,7 +64,7 @@ function Quote({
       className={cn(
         featured
           ? "reveal mx-auto flex max-w-[860px] flex-col items-center text-center"
-          : "flex w-full flex-col rounded-[22px] border border-[#1F1F1F] bg-[#141414] p-7 md:p-8",
+          : "flex w-full flex-col rounded-[22px] border border-[var(--card-line,#1F1F1F)] bg-[var(--card,#141414)] p-7 md:p-8",
         className,
       )}
     >

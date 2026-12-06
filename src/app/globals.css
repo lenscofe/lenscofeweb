@@ -81,3 +81,118 @@
     }
   }
 }
+
+/* ── Section design controls (set per section in the admin) ─────────────
+   Backgrounds: .tone-* paints the wrapper. When a section crosses from its usual dark look to a
+   light one (or back), .to-light / .to-dark remap the colour tokens its text and borders use, so
+   every section stays readable without per-section colour code. */
+.tone-black {
+  background-color: #000;
+  color: #f5f5f7;
+}
+.tone-charcoal {
+  background-color: #1d1d1f;
+  color: #f5f5f7;
+}
+.tone-gold {
+  background: radial-gradient(55% 80% at 70% 50%, #2a1e14, #070707 70%);
+  color: #f5f5f7;
+}
+.tone-image {
+  background-color: #000;
+  color: #f5f5f7;
+}
+.tone-light {
+  background-color: #f5f5f7;
+  color: #1d1d1f;
+}
+.tone-white {
+  background-color: #fff;
+  color: #1d1d1f;
+  --card: #f5f5f7;
+}
+.to-light {
+  --color-mist: #1d1d1f;
+  --color-graphite: #e8e8ed;
+  --color-ash: #6e6e73;
+  --color-charcoal: #d2d2d7;
+  --color-silver: #424245;
+  --color-accent: #b5532e;
+  --card: #fff;
+  --card-line: #d2d2d7;
+}
+.tone-white.to-light {
+  --card: #f5f5f7;
+}
+/* Gold text is too pale on light backgrounds; buttons keep the brand gold. */
+.to-light .text-gold {
+  color: #8a6a2c;
+}
+.to-dark {
+  --color-graphite: #f5f5f7;
+  --color-fog: #a1a1a6;
+  --color-silver: #3a3a3c;
+  --color-accent-strong: #e8794f;
+}
+.tone-orange {
+  background-color: #e8794f;
+  color: #000;
+  --color-mist: #000;
+  --color-graphite: #f3a585;
+  --color-ash: #3a1a0c;
+  --color-fog: #3a1a0c;
+  --color-charcoal: #c96640;
+  --color-silver: #c96640;
+  --color-accent: #fff;
+  --color-accent-strong: #000;
+  --card: #f08f69;
+  --card-line: #d9734c;
+}
+/* White accent text is too pale on orange; buttons keep their white fill. */
+.tone-orange .text-accent {
+  color: #000;
+}
+
+/* Alignment: sections mark their heading block .sec-head and button rows .sec-actions. */
+[data-align="left"] .sec-head {
+  text-align: left;
+  margin-inline-start: 0;
+  align-items: flex-start;
+}
+[data-align="left"] .sec-actions {
+  justify-content: flex-start;
+}
+[data-align="center"] .sec-head {
+  text-align: center;
+  margin-inline: auto;
+  align-items: center;
+}
+[data-align="center"] .sec-actions {
+  justify-content: center;
+}
+
+/* Entrance animation choices; "auto" keeps the rise defined above. */
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reveal-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-anim="fade"] .reveal {
+      animation-name: reveal-fade;
+    }
+    [data-anim="zoom"] .reveal {
+      animation-name: reveal-zoom;
+    }
+  }
+}
+[data-anim="none"] .reveal {
+  animation: none !important;
+}

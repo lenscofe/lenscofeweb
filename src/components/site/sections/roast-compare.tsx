@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { SectionContentMap } from "@/api/types";
+import { spacing, surface } from "@/lib/design";
+import { cn } from "@/lib/utils";
 
 const ROASTS = {
   Light: {
@@ -24,8 +26,15 @@ export function RoastCompareSection({ content }: { content: SectionContentMap["r
   const [roast, setRoast] = useState<Roast>("Medium");
   const data = ROASTS[roast];
   return (
-    <section id="roast" className="bg-ink scroll-mt-12 px-5 py-20 text-center md:py-30">
-      <h2 className="reveal mx-auto max-w-3xl text-[clamp(36px,6vw,64px)] leading-[1.05] font-bold tracking-[-0.04em]">
+    <section
+      id="roast"
+      className={cn(
+        "scroll-mt-12 px-5 text-center",
+        surface(content.design, "bg-ink"),
+        spacing(content.design, "py-20 md:py-30"),
+      )}
+    >
+      <h2 className="reveal mx-auto max-w-3xl text-[calc(clamp(36px,6vw,64px)*var(--hs,1))] leading-[1.05] font-bold tracking-[-0.04em]">
         {content.title}
       </h2>
       <div

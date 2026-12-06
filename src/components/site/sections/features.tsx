@@ -1,5 +1,6 @@
 import type { SectionContentMap } from "@/api/types";
 import { roman } from "@/lib/product";
+import { spacing, surface } from "@/lib/design";
 import { cn } from "@/lib/utils";
 
 /** Column layout per item count, so rows never end with a lonely card where it can be avoided. */
@@ -15,13 +16,16 @@ export function FeaturesSection({ content }: { content: SectionContentMap["featu
   if (items.length === 0) return null;
 
   return (
-    <section aria-label={content.title || undefined} className="bg-ink py-20 md:py-28">
+    <section
+      aria-label={content.title || undefined}
+      className={cn(surface(content.design, "bg-ink"), spacing(content.design, "py-20 md:py-28"))}
+    >
       <div className="container-lens">
         {(content.eyebrow || content.title) && (
-          <div className="reveal max-w-[720px]">
+          <div className="sec-head reveal max-w-[720px]">
             {content.eyebrow && <p className="eyebrow text-accent">{content.eyebrow}</p>}
             {content.title && (
-              <h2 className="mt-3 text-[clamp(36px,5vw,56px)] leading-[1.02] font-bold tracking-[-0.04em]">
+              <h2 className="mt-3 text-[calc(clamp(36px,5vw,56px)*var(--hs,1))] leading-[1.02] font-bold tracking-[-0.04em]">
                 {content.title}
               </h2>
             )}
@@ -37,7 +41,7 @@ export function FeaturesSection({ content }: { content: SectionContentMap["featu
           {items.map((item, i) => (
             <li
               key={i}
-              className="reveal flex flex-col rounded-[22px] border border-[#1F1F1F] bg-[#141414] p-7 md:p-8"
+              className="reveal flex flex-col rounded-[22px] border border-[var(--card-line,#1F1F1F)] bg-[var(--card,#141414)] p-7 md:p-8"
             >
               <span aria-hidden className="text-accent font-serif text-[40px] leading-none italic">
                 {roman(i + 1)}.
