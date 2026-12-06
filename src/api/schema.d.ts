@@ -2192,7 +2192,7 @@ export interface paths {
         };
       };
     };
-    /** Save shop settings (live immediately) */
+    /** Save shop settings (live immediately). Leave `footer` out to keep the saved footer (the footer has its own save). */
     put: {
       parameters: {
         query?: never;
@@ -2243,6 +2243,66 @@ export interface paths {
             };
             /** @default true */
             acceptingOrders: boolean;
+            footer?: {
+              /**
+               * @default Fresh Ethiopian coffee,
+               *     roasted in Addis Ababa.
+               */
+              headline: string;
+              /** @default Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground. */
+              text: string;
+              /** @default Order on Telegram */
+              buttonLabel: string;
+              /** @default  */
+              buttonHref: string;
+              /** @default true */
+              showOpenNow: boolean;
+              /**
+               * @default [
+               *       {
+               *         "title": "Shop",
+               *         "links": [
+               *           {
+               *             "label": "Beans",
+               *             "href": "/#beans"
+               *           },
+               *           {
+               *             "label": "Compare roasts",
+               *             "href": "/#roast"
+               *           },
+               *           {
+               *             "label": "Business",
+               *             "href": "/#business"
+               *           },
+               *           {
+               *             "label": "Visit",
+               *             "href": "/#visit"
+               *           },
+               *           {
+               *             "label": "Your bag",
+               *             "href": "/bag"
+               *           }
+               *         ]
+               *       }
+               *     ]
+               */
+              columns: {
+                title: string;
+                /** @default [] */
+                links: {
+                  label: string;
+                  href: string;
+                }[];
+              }[];
+              /** @default true */
+              showPages: boolean;
+              /** @default true */
+              showSocials: boolean;
+              /** @default true */
+              bigWordmark: boolean;
+              /** @default Roasted in Ethiopia. */
+              note: string;
+            };
           };
         };
       };
@@ -2258,6 +2318,132 @@ export interface paths {
         };
         /** @description Not signed in, or the Telegram session is invalid */
         401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Validation failed; `error.fields` lists the problems */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/admin/settings/footer": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Save only the website footer (live immediately); every other setting is kept as saved */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          "application/json": {
+            /**
+             * @default Fresh Ethiopian coffee,
+             *     roasted in Addis Ababa.
+             */
+            headline: string;
+            /** @default Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground. */
+            text: string;
+            /** @default Order on Telegram */
+            buttonLabel: string;
+            /** @default  */
+            buttonHref: string;
+            /** @default true */
+            showOpenNow: boolean;
+            /**
+             * @default [
+             *       {
+             *         "title": "Shop",
+             *         "links": [
+             *           {
+             *             "label": "Beans",
+             *             "href": "/#beans"
+             *           },
+             *           {
+             *             "label": "Compare roasts",
+             *             "href": "/#roast"
+             *           },
+             *           {
+             *             "label": "Business",
+             *             "href": "/#business"
+             *           },
+             *           {
+             *             "label": "Visit",
+             *             "href": "/#visit"
+             *           },
+             *           {
+             *             "label": "Your bag",
+             *             "href": "/bag"
+             *           }
+             *         ]
+             *       }
+             *     ]
+             */
+            columns: {
+              title: string;
+              /** @default [] */
+              links: {
+                label: string;
+                href: string;
+              }[];
+            }[];
+            /** @default true */
+            showPages: boolean;
+            /** @default true */
+            showSocials: boolean;
+            /** @default true */
+            bigWordmark: boolean;
+            /** @default Roasted in Ethiopia. */
+            note: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ShopSettings"];
+          };
+        };
+        /** @description Not signed in, or the Telegram session is invalid */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Error"];
+          };
+        };
+        /** @description Conflict (sold out, closed, invalid status change, duplicate) */
+        409: {
           headers: {
             [name: string]: unknown;
           };
@@ -2446,6 +2632,102 @@ export interface components {
             secondaryHref: string;
             /** @default null */
             image: string | null;
+            /**
+             * @default centered
+             * @enum {string}
+             */
+            layout: "centered" | "split" | "cover";
+            /**
+             * @default {
+             *       "focusX": 50,
+             *       "focusY": 50,
+             *       "fit": "cover",
+             *       "size": "medium",
+             *       "shape": "auto",
+             *       "corners": "auto",
+             *       "overlay": 45
+             *     }
+             */
+            imageStyle: {
+              /** @default 50 */
+              focusX: number;
+              /** @default 50 */
+              focusY: number;
+              /**
+               * @default cover
+               * @enum {string}
+               */
+              fit: "cover" | "contain";
+              /**
+               * @default medium
+               * @enum {string}
+               */
+              size: "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              corners: "auto" | "none" | "small" | "large";
+              /** @default 45 */
+              overlay: number;
+            };
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2458,6 +2740,63 @@ export interface components {
             title: string;
             /** @default [] */
             productSlugs: string[];
+            /**
+             * @default carousel
+             * @enum {string}
+             */
+            layout: "carousel" | "grid";
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2468,6 +2807,58 @@ export interface components {
           content: {
             /** @default Which roast is right for you? */
             title: string;
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2493,6 +2884,102 @@ export interface components {
             tone: "dark" | "light" | "accent" | "gold";
             /** @default null */
             image: string | null;
+            /**
+             * @default right
+             * @enum {string}
+             */
+            imageSide: "left" | "right";
+            /**
+             * @default {
+             *       "focusX": 50,
+             *       "focusY": 50,
+             *       "fit": "cover",
+             *       "size": "medium",
+             *       "shape": "auto",
+             *       "corners": "auto",
+             *       "overlay": 45
+             *     }
+             */
+            imageStyle: {
+              /** @default 50 */
+              focusX: number;
+              /** @default 50 */
+              focusY: number;
+              /**
+               * @default cover
+               * @enum {string}
+               */
+              fit: "cover" | "contain";
+              /**
+               * @default medium
+               * @enum {string}
+               */
+              size: "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              corners: "auto" | "none" | "small" | "large";
+              /** @default 45 */
+              overlay: number;
+            };
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2514,6 +3001,97 @@ export interface components {
              * @enum {string}
              */
             imageSide: "left" | "right";
+            /**
+             * @default {
+             *       "focusX": 50,
+             *       "focusY": 50,
+             *       "fit": "cover",
+             *       "size": "medium",
+             *       "shape": "auto",
+             *       "corners": "auto",
+             *       "overlay": 45
+             *     }
+             */
+            imageStyle: {
+              /** @default 50 */
+              focusX: number;
+              /** @default 50 */
+              focusY: number;
+              /**
+               * @default cover
+               * @enum {string}
+               */
+              fit: "cover" | "contain";
+              /**
+               * @default medium
+               * @enum {string}
+               */
+              size: "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              corners: "auto" | "none" | "small" | "large";
+              /** @default 45 */
+              overlay: number;
+            };
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2529,7 +3107,78 @@ export interface components {
               image: string;
               /** @default  */
               alt: string;
+              /** @default 50 */
+              focusX: number;
+              /** @default 50 */
+              focusY: number;
             }[];
+            /**
+             * @default grid
+             * @enum {string}
+             */
+            layout: "grid" | "mosaic" | "strip";
+            /**
+             * @default 3
+             * @enum {string}
+             */
+            columns: "2" | "3" | "4";
+            /**
+             * @default square
+             * @enum {string}
+             */
+            shape: "square" | "portrait" | "landscape" | "wide";
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2544,6 +3193,58 @@ export interface components {
             title: string;
             /** @default Bulk orders from 5kg for cafés, offices and resellers. */
             text: string;
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2562,6 +3263,97 @@ export interface components {
             buttonLabel: string;
             /** @default null */
             image: string | null;
+            /**
+             * @default {
+             *       "focusX": 50,
+             *       "focusY": 50,
+             *       "fit": "cover",
+             *       "size": "medium",
+             *       "shape": "auto",
+             *       "corners": "auto",
+             *       "overlay": 45
+             *     }
+             */
+            imageStyle: {
+              /** @default 50 */
+              focusX: number;
+              /** @default 50 */
+              focusY: number;
+              /**
+               * @default cover
+               * @enum {string}
+               */
+              fit: "cover" | "contain";
+              /**
+               * @default medium
+               * @enum {string}
+               */
+              size: "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              corners: "auto" | "none" | "small" | "large";
+              /** @default 45 */
+              overlay: number;
+            };
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2577,6 +3369,58 @@ export interface components {
               q: string;
               a: string;
             }[];
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2587,6 +3431,58 @@ export interface components {
           content: {
             /** @default Come smell the roastery. */
             title: string;
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2620,6 +3516,58 @@ export interface components {
               /** @default  */
               text: string;
             }[];
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2637,6 +3585,58 @@ export interface components {
               /** @default  */
               role: string;
             }[];
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         }
       | {
@@ -2652,6 +3652,58 @@ export interface components {
               value: string;
               label: string;
             }[];
+            /**
+             * @default {
+             *       "background": "auto",
+             *       "backgroundImage": null,
+             *       "overlay": 55,
+             *       "spacing": "auto",
+             *       "align": "auto",
+             *       "headingSize": "auto",
+             *       "animation": "auto",
+             *       "anchor": "",
+             *       "hideOn": "none"
+             *     }
+             */
+            design: {
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              background:
+                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+              /** @default null */
+              backgroundImage: string | null;
+              /** @default 55 */
+              overlay: number;
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              align: "auto" | "left" | "center";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              headingSize: "auto" | "small" | "large" | "xlarge";
+              /**
+               * @default auto
+               * @enum {string}
+               */
+              animation: "auto" | "fade" | "zoom" | "none";
+              /** @default  */
+              anchor: string;
+              /**
+               * @default none
+               * @enum {string}
+               */
+              hideOn: "none" | "mobile" | "desktop";
+            };
           };
         };
     ShopSettings: {
@@ -2695,6 +3747,106 @@ export interface components {
       };
       /** @default true */
       acceptingOrders: boolean;
+      /**
+       * @default {
+       *       "headline": "Fresh Ethiopian coffee,\nroasted in Addis Ababa.",
+       *       "text": "Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground.",
+       *       "buttonLabel": "Order on Telegram",
+       *       "buttonHref": "",
+       *       "showOpenNow": true,
+       *       "columns": [
+       *         {
+       *           "title": "Shop",
+       *           "links": [
+       *             {
+       *               "label": "Beans",
+       *               "href": "/#beans"
+       *             },
+       *             {
+       *               "label": "Compare roasts",
+       *               "href": "/#roast"
+       *             },
+       *             {
+       *               "label": "Business",
+       *               "href": "/#business"
+       *             },
+       *             {
+       *               "label": "Visit",
+       *               "href": "/#visit"
+       *             },
+       *             {
+       *               "label": "Your bag",
+       *               "href": "/bag"
+       *             }
+       *           ]
+       *         }
+       *       ],
+       *       "showPages": true,
+       *       "showSocials": true,
+       *       "bigWordmark": true,
+       *       "note": "Roasted in Ethiopia."
+       *     }
+       */
+      footer: {
+        /**
+         * @default Fresh Ethiopian coffee,
+         *     roasted in Addis Ababa.
+         */
+        headline: string;
+        /** @default Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground. */
+        text: string;
+        /** @default Order on Telegram */
+        buttonLabel: string;
+        /** @default  */
+        buttonHref: string;
+        /** @default true */
+        showOpenNow: boolean;
+        /**
+         * @default [
+         *       {
+         *         "title": "Shop",
+         *         "links": [
+         *           {
+         *             "label": "Beans",
+         *             "href": "/#beans"
+         *           },
+         *           {
+         *             "label": "Compare roasts",
+         *             "href": "/#roast"
+         *           },
+         *           {
+         *             "label": "Business",
+         *             "href": "/#business"
+         *           },
+         *           {
+         *             "label": "Visit",
+         *             "href": "/#visit"
+         *           },
+         *           {
+         *             "label": "Your bag",
+         *             "href": "/bag"
+         *           }
+         *         ]
+         *       }
+         *     ]
+         */
+        columns: {
+          title: string;
+          /** @default [] */
+          links: {
+            label: string;
+            href: string;
+          }[];
+        }[];
+        /** @default true */
+        showPages: boolean;
+        /** @default true */
+        showSocials: boolean;
+        /** @default true */
+        bigWordmark: boolean;
+        /** @default Roasted in Ethiopia. */
+        note: string;
+      };
     };
     PlacedOrder: {
       code: string;

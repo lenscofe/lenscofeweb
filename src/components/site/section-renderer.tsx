@@ -14,11 +14,29 @@ import {
   TextImageSection,
   VisitSection,
 } from "./sections/simple-sections";
+import { SectionShell } from "./section-shell";
 import { StatsSection } from "./sections/stats";
 import { TestimonialsSection } from "./sections/testimonials";
 
-/** Maps each published section to its component (image fields arrive as absolute URLs). Adding a section type = schema + component + one case. */
-export function SectionRenderer({
+/**
+ * Renders one published section inside its SectionShell (the shared design controls).
+ * Image fields arrive as absolute URLs. Adding a section type = schema + component + one case.
+ */
+export function SectionRenderer(props: {
+  section: LiveSection;
+  products: CatalogProduct[];
+  settings: ShopSettings;
+  botUsername: string | undefined;
+}) {
+  return (
+    <SectionShell section={props.section}>
+      <SectionBody {...props} />
+    </SectionShell>
+  );
+}
+
+/** Maps each published section to its component. */
+function SectionBody({
   section,
   products,
   settings,
@@ -46,7 +64,7 @@ export function SectionRenderer({
           content={section.content}
           images={section.content.images
             .filter((i) => i.image)
-            .map((i) => ({ url: i.image, alt: i.alt }))}
+            .map((i) => ({ url: i.image, alt: i.alt, focusX: i.focusX, focusY: i.focusY }))}
         />
       );
     case "business":
