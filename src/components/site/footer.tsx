@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PublicPage, ShopSettings } from "@/api/types";
 import { Wordmark } from "@/components/brand/glyph";
-import { buttonClasses } from "@/components/ui/button";
 import { publicEnv } from "@/env";
 import { socialLinks, type Social } from "@/lib/site";
 import { OpenNow } from "./open-now";
 
-const LINK = "hover:text-mist inline-flex min-h-9 items-center transition-colors";
+const LINK =
+  "inline-flex min-h-9 items-center text-[#e9dfd3] transition-colors hover:text-[#d9bb7c]";
 
 /** Internal links use next/link; full https:// links open as normal anchors. */
 function FooterLink({
@@ -62,9 +62,12 @@ export function SiteFooter({
   const hasLinks = columns.length + (aboutPages.length ? 1 : 0) + (socials.length ? 1 : 0) > 0;
 
   return (
-    <footer className="bg-ink text-mist border-charcoal overflow-hidden border-t">
+    // The same warm room as the story's coffee ceremony: espresso brown, lit from the top left,
+    // with film grain and gold.
+    <footer className="relative isolate overflow-hidden bg-[radial-gradient(120%_90%_at_15%_0%,#5a321c_0%,#2a170d_42%,#120905_100%)] text-[#f5efe8]">
+      <div aria-hidden className="story-grain pointer-events-none absolute inset-0 -z-10" />
       <div className="container-lens pt-20 md:pt-28">
-        <div className="border-charcoal grid gap-14 border-b pb-16 md:grid-cols-[1.5fr_1fr] md:gap-20 md:pb-20">
+        <div className="grid gap-14 border-b border-[#f5efe8]/10 pb-16 md:grid-cols-[1.5fr_1fr] md:gap-20 md:pb-20">
           <div className="min-w-0">
             {f.headline && (
               <h2 className="text-[clamp(36px,4.3vw,60px)] leading-[1.02] font-bold tracking-[-0.045em] whitespace-pre-line">
@@ -72,25 +75,32 @@ export function SiteFooter({
               </h2>
             )}
             {f.text && (
-              <p className="text-ash mt-6 max-w-[480px] text-[17px] leading-relaxed">{f.text}</p>
+              <p className="mt-6 max-w-[480px] text-[17px] leading-relaxed text-[#c9b8a6]">
+                {f.text}
+              </p>
             )}
             {href && (
-              <FooterLink href={href} className={buttonClasses("accent", "lg", "mt-9")}>
+              <FooterLink
+                href={href}
+                className="mt-9 inline-flex h-13 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#e6cc92,#b8914f_55%,#d9bb7c)] px-7 text-[17px] font-semibold text-[#1a0f09] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d9bb7c]"
+              >
                 {f.buttonLabel} <span aria-hidden>→</span>
               </FooterLink>
             )}
           </div>
 
           <div className="flex flex-col gap-3 md:pt-3">
-            <p className="eyebrow text-gold">Visit</p>
+            <p className="text-[13px] font-semibold tracking-[0.14em] text-[#d9bb7c] uppercase">
+              Visit
+            </p>
             {f.showOpenNow && settings.openingHours && <OpenNow hours={settings.openingHours} />}
-            <address className="text-ash flex flex-col gap-1 text-[17px] leading-relaxed not-italic">
-              {address && <span className="text-mist">{address}</span>}
+            <address className="flex flex-col gap-1 text-[17px] leading-relaxed text-[#c9b8a6] not-italic">
+              {address && <span className="text-[#f5efe8]">{address}</span>}
               {settings.openingHours && <span>{settings.openingHours}</span>}
               {settings.phone && (
                 <a
                   href={`tel:${settings.phone.replace(/\s/g, "")}`}
-                  className="hover:text-mist w-fit transition-colors"
+                  className="w-fit transition-colors hover:text-[#d9bb7c]"
                 >
                   {settings.phone}
                 </a>
@@ -100,7 +110,7 @@ export function SiteFooter({
               <a
                 href={settings.mapUrl}
                 rel="noopener"
-                className="text-accent w-fit text-[17px] hover:underline"
+                className="w-fit text-[17px] text-[#d9bb7c] hover:underline"
               >
                 Get directions <span aria-hidden>›</span>
               </a>
@@ -150,19 +160,19 @@ export function SiteFooter({
 
       {f.bigWordmark && (
         <div className="container-lens pb-6 md:pb-8" aria-hidden>
-          <Wordmark className="text-gold text-[min(24.5vw,328px)] select-none" />
+          <Wordmark className="text-[min(24.5vw,328px)] text-[#c8a96a] select-none" />
         </div>
       )}
 
-      <div className="border-charcoal border-t">
-        <div className="container-lens flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[13px] text-[#86868b]">
+      <div className="border-t border-[#f5efe8]/10">
+        <div className="container-lens flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[13px] text-[#9a8a76]">
           <span>
             © {new Date().getFullYear()} {settings.shopName}
             {f.note && <> · {f.note}</>}
           </span>
           <a
             href="#main"
-            className="hover:text-mist inline-flex min-h-9 items-center gap-1.5 transition-colors"
+            className="inline-flex min-h-9 items-center gap-1.5 transition-colors hover:text-[#d9bb7c]"
           >
             Back to top <span aria-hidden>↑</span>
           </a>
@@ -175,7 +185,7 @@ export function SiteFooter({
 function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
   return (
     <nav aria-label={title}>
-      <h2 className="text-[13px] font-semibold tracking-[0.12em] text-[#86868b] uppercase">
+      <h2 className="text-[13px] font-semibold tracking-[0.12em] text-[#9a8a76] uppercase">
         {title}
       </h2>
       <ul className="mt-3 flex flex-col">{children}</ul>

@@ -38,9 +38,10 @@ async function Page({ params }: Pick<PageProps<"/[slug]">, "params">) {
   const result = await getPage(slug);
   if (!result) notFound();
 
-  // Only fetch the catalogue when a section needs it (product tiles, bulk-order coffee list).
+  // Only fetch the catalogue when a section needs it (product tiles, bulk-order coffee list,
+  // the 3D bag).
   const needsCatalog = result.sections.some(
-    (s) => s.type === "product_tiles" || s.type === "business",
+    (s) => s.type === "product_tiles" || s.type === "business" || s.type === "origin_3d",
   );
   const [products, settings] = await Promise.all([
     needsCatalog ? getCatalog() : Promise.resolve([]),

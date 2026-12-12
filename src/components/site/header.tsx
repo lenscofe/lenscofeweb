@@ -5,7 +5,7 @@ import { CartButton } from "./cart-button";
 import { MobileMenu } from "./mobile-menu";
 
 export const NAV = [
-  { href: "/#beans", label: "Beans" },
+  { href: "/beans", label: "Beans" },
   { href: "/#roast", label: "Compare roasts" },
   { href: "/#business", label: "Business" },
   { href: "/#telegram", label: "Telegram" },

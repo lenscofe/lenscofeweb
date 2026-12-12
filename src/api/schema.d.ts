@@ -4,2205 +4,3725 @@
  */
 
 export interface paths {
-  "/v1/catalog": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Active coffees with their sizes */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              products: components["schemas"]["CatalogProduct"][];
+    "/v1/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active coffees with their sizes */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
             };
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/products/{slug}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** One active coffee */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          slug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["CatalogProduct"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/pages": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Published custom pages (for the menu, footer and sitemap) */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              pages: components["schemas"]["PublicPage"][];
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            products: components["schemas"]["CatalogProduct"][];
+                        };
+                    };
+                };
             };
-          };
         };
-      };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/pages/{page}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Published sections of "home" or a custom page (image fields are absolute URLs) */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          page: string;
+    "/v1/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              page: components["schemas"]["PublicPage"] | null;
-              sections: components["schemas"]["LiveSection"][];
+        /** One active coffee */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
             };
-          };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CatalogProduct"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
         };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
         };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/settings": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Shop details: address, hours, delivery fee, announcement */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["ShopSettings"];
-          };
+        /** Published custom pages (for the menu, footer and sitemap) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            pages: components["schemas"]["PublicPage"][];
+                        };
+                    };
+                };
+            };
         };
-      };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/orders": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
+    "/v1/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published sections of "home" or a custom page (image fields are absolute URLs) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    page: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            page: components["schemas"]["PublicPage"] | null;
+                            sections: components["schemas"]["LiveSection"][];
+                        };
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
     };
-    get?: never;
-    put?: never;
-    /** Place a website order (idempotent on idempotencyKey) */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
+    "/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shop details: address, hours, delivery fee, announcement */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShopSettings"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Place a website order (idempotent on idempotencyKey) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        idempotencyKey: string;
+                        name: string;
+                        phone: string;
+                        /** @enum {string} */
+                        fulfillment: "delivery" | "pickup";
+                        deliveryAddress?: string;
+                        notes?: string;
+                        items: {
+                            /** Format: uuid */
+                            variantId: string;
+                            quantity: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlacedOrder"];
+                    };
+                };
+                /** @description Conflict (sold out, closed, invalid status change, duplicate) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited; see Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/orders/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Order status for the customer (no phone or address) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicOrder"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bulk-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Café / office bulk enquiry */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        businessName: string;
+                        contactName?: string;
+                        phone: string;
+                        coffeePreference?: string;
+                        quantityKg: number;
+                        notes?: string;
+                        website?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited; see Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tg/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Telegram user's recent orders */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            orders: components["schemas"]["CustomerOrderSummary"][];
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited; see Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Feature not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Place an order as the verified Telegram user */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        idempotencyKey: string;
+                        name: string;
+                        phone: string;
+                        /** @enum {string} */
+                        fulfillment: "delivery" | "pickup";
+                        deliveryAddress?: string;
+                        notes?: string;
+                        items: {
+                            /** Format: uuid */
+                            variantId: string;
+                            quantity: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlacedOrder"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict (sold out, closed, invalid status change, duplicate) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited; see Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Feature not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in staff member */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffUser"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's figures, open order counts and low stock */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Dashboard"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders, newest first */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "open" | "all" | "new" | "confirmed" | "packing" | "out_for_delivery" | "ready_for_pickup" | "completed" | "cancelled";
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            orders: components["schemas"]["AdminOrderListItem"][];
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One order with customer, items and status history */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminOrderDetail"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/orders/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move an order to its next status, or cancel it (returns stock) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        status: components["schemas"]["OrderStatus"];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            changed: boolean;
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict (sold out, closed, invalid status change, duplicate) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/bulk-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bulk enquiries, newest first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            requests: components["schemas"]["BulkRequest"][];
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/bulk-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a bulk enquiry's status */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        status: components["schemas"]["BulkStatus"];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All products including inactive ones, with exact stock */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            products: components["schemas"]["AdminProduct"][];
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a product with its sizes */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        slug: string;
+                        /** @enum {string} */
+                        roast: "light" | "medium" | "dark";
+                        region: string;
+                        process?: string | null;
+                        altitude?: string | null;
+                        variety?: string | null;
+                        /** @default  */
+                        tagline: string;
+                        /** @default [] */
+                        tastingNotes: string[];
+                        /** @default  */
+                        description: string;
+                        details?: {
+                            /** @default  */
+                            storyTitle: string;
+                            /** @default  */
+                            producer: string;
+                            /** @default  */
+                            harvest: string;
+                            /** @default 0 */
+                            acidity: number;
+                            /** @default 0 */
+                            body: number;
+                            /** @default 0 */
+                            sweetness: number;
+                            /** @default [] */
+                            brewMethods: string[];
+                            /** @default [] */
+                            brewGuide: {
+                                value: string;
+                                label: string;
+                            }[];
+                            /** @default [] */
+                            gallery: {
+                                image: string;
+                                /** @default  */
+                                alt: string;
+                            }[];
+                        };
+                        bagColor: string;
+                        imageKey?: string | null;
+                        /** @default 0 */
+                        sortOrder: number;
+                        /** @default true */
+                        isActive: boolean;
+                        variants: {
+                            /** Format: uuid */
+                            id?: string;
+                            sizeGrams: number;
+                            priceCents: number;
+                            stock: number;
+                            /** @default true */
+                            isActive: boolean;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminProduct"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict (sold out, closed, invalid status change, duplicate) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One product */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminProduct"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Update a product. Sizes left out are deactivated (order history keeps them). */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        slug: string;
+                        /** @enum {string} */
+                        roast: "light" | "medium" | "dark";
+                        region: string;
+                        process?: string | null;
+                        altitude?: string | null;
+                        variety?: string | null;
+                        /** @default  */
+                        tagline: string;
+                        /** @default [] */
+                        tastingNotes: string[];
+                        /** @default  */
+                        description: string;
+                        details?: {
+                            /** @default  */
+                            storyTitle: string;
+                            /** @default  */
+                            producer: string;
+                            /** @default  */
+                            harvest: string;
+                            /** @default 0 */
+                            acidity: number;
+                            /** @default 0 */
+                            body: number;
+                            /** @default 0 */
+                            sweetness: number;
+                            /** @default [] */
+                            brewMethods: string[];
+                            /** @default [] */
+                            brewGuide: {
+                                value: string;
+                                label: string;
+                            }[];
+                            /** @default [] */
+                            gallery: {
+                                image: string;
+                                /** @default  */
+                                alt: string;
+                            }[];
+                        };
+                        bagColor: string;
+                        imageKey?: string | null;
+                        /** @default 0 */
+                        sortOrder: number;
+                        /** @default true */
+                        isActive: boolean;
+                        variants: {
+                            /** Format: uuid */
+                            id?: string;
+                            sizeGrams: number;
+                            priceCents: number;
+                            stock: number;
+                            /** @default true */
+                            isActive: boolean;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminProduct"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict (sold out, closed, invalid status change, duplicate) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/products/{id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Show or hide a product on the website */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        isActive: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/admin/section-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Section types staff can add, with labels */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            types: components["schemas"]["SectionTypeInfo"][];
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Draft sections of a page in order, and the number of unpublished changes */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description "home" or a custom page slug */
+                    page?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            sections: components["schemas"]["DraftSection"][];
+                            pendingChanges: number;
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Add a section to a page (as a draft, at the end, with default content) */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description "home" or a custom page slug */
+                    page?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        type: components["schemas"]["SectionType"];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/sections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One section's draft content for the editor */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SectionDetail"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Save a section's draft. Content is validated against its type's schema. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        content: {
+                            [key: string]: unknown;
+                        };
+                        visible: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete a section (removed from the live site on publish) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/sections/{id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Show or hide a section (draft) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        visible: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/admin/sections/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a section up or down (draft) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        direction: "up" | "down";
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish every draft change of a page at once (a custom page goes live on its first publish) */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description "home" or a custom page slug */
+                    page?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Throw away a page's unpublished changes and restore the live version */
+        post: {
+            parameters: {
+                query?: {
+                    /** @description "home" or a custom page slug */
+                    page?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Custom pages (the homepage is not listed) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            pages: components["schemas"]["AdminPage"][];
+                        };
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a custom page (unpublished, with a starter hero section) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        slug: string;
+                        title: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPage"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict (sold out, closed, invalid status change, duplicate) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One custom page's settings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPage"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Save a page's title, description and menu settings (live immediately) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        /** @default  */
+                        description: string;
+                        /** @default false */
+                        showInNav: boolean;
+                        /** @default  */
+                        navLabel: string;
+                        /** @default true */
+                        visible: boolean;
+                        /** @default 0 */
+                        sortOrder: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPage"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Delete a custom page and its sections (removed from the website immediately). Deleting a page that doesn't exist succeeds. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Ok"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Shop settings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShopSettings"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Save shop settings (live immediately). The footer is not changed here: it has its own save (PUT /settings/footer). */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @default LENS Coffee */
+                        shopName: string;
+                        /** @default  */
+                        address: string;
+                        /** @default Addis Ababa */
+                        city: string;
+                        /** @default Mon–Sat · 8:00–19:00 */
+                        openingHours: string;
+                        /** @default  */
+                        phone: string;
+                        /** @default  */
+                        telegramUsername: string;
+                        /** @default  */
+                        instagramUsername: string;
+                        /** @default  */
+                        tiktokUsername: string;
+                        /** @default  */
+                        mapUrl: string | "";
+                        /** @default 15000 */
+                        deliveryFeeCents: number;
+                        /** @default 0 */
+                        freeDeliveryThresholdCents: number;
+                        /** @default  */
+                        deliveryAreas: string;
+                        /** @default Ready in about 1 hour */
+                        pickupReadyText: string;
+                        /**
+                         * @default {
+                         *       "enabled": false,
+                         *       "text": ""
+                         *     }
+                         */
+                        announcement: {
+                            /** @default false */
+                            enabled: boolean;
+                            /** @default  */
+                            text: string;
+                        };
+                        /** @default true */
+                        acceptingOrders: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShopSettings"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/footer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save only the website footer (live immediately); every other setting is kept as saved */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default Fresh Ethiopian coffee,
+                         *     roasted in Addis Ababa.
+                         */
+                        headline: string;
+                        /** @default Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground. */
+                        text: string;
+                        /** @default Order on Telegram */
+                        buttonLabel: string;
+                        /** @default  */
+                        buttonHref: string;
+                        /** @default true */
+                        showOpenNow: boolean;
+                        /**
+                         * @default [
+                         *       {
+                         *         "title": "Shop",
+                         *         "links": [
+                         *           {
+                         *             "label": "Beans",
+                         *             "href": "/#beans"
+                         *           },
+                         *           {
+                         *             "label": "Compare roasts",
+                         *             "href": "/#roast"
+                         *           },
+                         *           {
+                         *             "label": "Business",
+                         *             "href": "/#business"
+                         *           },
+                         *           {
+                         *             "label": "Visit",
+                         *             "href": "/#visit"
+                         *           },
+                         *           {
+                         *             "label": "Your bag",
+                         *             "href": "/bag"
+                         *           }
+                         *         ]
+                         *       }
+                         *     ]
+                         */
+                        columns: {
+                            title: string;
+                            /** @default [] */
+                            links: {
+                                label: string;
+                                href: string;
+                            }[];
+                        }[];
+                        /** @default true */
+                        showPages: boolean;
+                        /** @default true */
+                        showSocials: boolean;
+                        /** @default true */
+                        bigWordmark: boolean;
+                        /** @default Roasted in Ethiopia. */
+                        note: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ShopSettings"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict (sold out, closed, invalid status change, duplicate) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get a presigned POST to upload one image straight to object storage */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        folder: "products" | "site";
+                        contentType: string;
+                        size: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UploadTicket"];
+                    };
+                };
+                /** @description Not signed in, or the Telegram session is invalid */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed; `error.fields` lists the problems */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+}
+export type webhooks = Record<string, never>;
+export interface components {
+    schemas: {
+        CatalogProduct: {
             /** Format: uuid */
-            idempotencyKey: string;
-            name: string;
-            phone: string;
-            /** @enum {string} */
-            fulfillment: "delivery" | "pickup";
-            deliveryAddress?: string;
-            notes?: string;
-            items: {
-              /** Format: uuid */
-              variantId: string;
-              quantity: number;
-            }[];
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["PlacedOrder"];
-          };
-        };
-        /** @description Conflict (sold out, closed, invalid status change, duplicate) */
-        409: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Rate limited; see Retry-After */
-        429: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/orders/{code}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Order status for the customer (no phone or address) */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          code: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["PublicOrder"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bulk-requests": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Café / office bulk enquiry */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            businessName: string;
-            contactName?: string;
-            phone: string;
-            coffeePreference?: string;
-            quantityKg: number;
-            notes?: string;
-            website?: string;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Rate limited; see Retry-After */
-        429: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/tg/orders": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** The Telegram user's recent orders */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              orders: components["schemas"]["CustomerOrderSummary"][];
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Rate limited; see Retry-After */
-        429: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Feature not configured */
-        503: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Place an order as the verified Telegram user */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            /** Format: uuid */
-            idempotencyKey: string;
-            name: string;
-            phone: string;
-            /** @enum {string} */
-            fulfillment: "delivery" | "pickup";
-            deliveryAddress?: string;
-            notes?: string;
-            items: {
-              /** Format: uuid */
-              variantId: string;
-              quantity: number;
-            }[];
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["PlacedOrder"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Conflict (sold out, closed, invalid status change, duplicate) */
-        409: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Rate limited; see Retry-After */
-        429: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Feature not configured */
-        503: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** The signed-in staff member */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["StaffUser"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/dashboard": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Today's figures, open order counts and low stock */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Dashboard"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/orders": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Orders, newest first */
-    get: {
-      parameters: {
-        query?: {
-          status?:
-            | "open"
-            | "all"
-            | "new"
-            | "confirmed"
-            | "packing"
-            | "out_for_delivery"
-            | "ready_for_pickup"
-            | "completed"
-            | "cancelled";
-          limit?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              orders: components["schemas"]["AdminOrderListItem"][];
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/orders/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** One order with customer, items and status history */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["AdminOrderDetail"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/orders/{id}/status": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Move an order to its next status, or cancel it (returns stock) */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            status: components["schemas"]["OrderStatus"];
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              changed: boolean;
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Conflict (sold out, closed, invalid status change, duplicate) */
-        409: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/bulk-requests": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Bulk enquiries, newest first */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              requests: components["schemas"]["BulkRequest"][];
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/bulk-requests/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Update a bulk enquiry's status */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            status: components["schemas"]["BulkStatus"];
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/v1/admin/products": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** All products including inactive ones, with exact stock */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              products: components["schemas"]["AdminProduct"][];
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Create a product with its sizes */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            name: string;
+            id: string;
             slug: string;
-            /** @enum {string} */
-            roast: "light" | "medium" | "dark";
+            name: string;
+            roast: components["schemas"]["Roast"];
             region: string;
-            process?: string | null;
-            altitude?: string | null;
-            variety?: string | null;
-            /** @default  */
+            process: string | null;
+            altitude: string | null;
+            variety: string | null;
             tagline: string;
-            /** @default [] */
             tastingNotes: string[];
-            /** @default  */
             description: string;
-            details?: {
-              /** @default  */
-              storyTitle: string;
-              /** @default  */
-              producer: string;
-              /** @default  */
-              harvest: string;
-              /** @default 0 */
-              acidity: number;
-              /** @default 0 */
-              body: number;
-              /** @default 0 */
-              sweetness: number;
-              /** @default [] */
-              brewMethods: string[];
-              /** @default [] */
-              brewGuide: {
+            imageUrl: string | null;
+            bagColor: string;
+            details: components["schemas"]["ProductDetails"];
+            variants: components["schemas"]["CatalogVariant"][];
+            fromPriceCents: number | null;
+        };
+        /** @enum {string} */
+        Roast: "light" | "medium" | "dark";
+        ProductDetails: {
+            /** @default  */
+            storyTitle: string;
+            /** @default  */
+            producer: string;
+            /** @default  */
+            harvest: string;
+            /** @default 0 */
+            acidity: number;
+            /** @default 0 */
+            body: number;
+            /** @default 0 */
+            sweetness: number;
+            /** @default [] */
+            brewMethods: string[];
+            /** @default [] */
+            brewGuide: {
                 value: string;
                 label: string;
-              }[];
-              /** @default [] */
-              gallery: {
+            }[];
+            /** @default [] */
+            gallery: {
                 image: string;
                 /** @default  */
                 alt: string;
-              }[];
-            };
-            bagColor: string;
-            imageKey?: string | null;
-            /** @default 0 */
-            sortOrder: number;
-            /** @default true */
-            isActive: boolean;
-            variants: {
-              /** Format: uuid */
-              id?: string;
-              sizeGrams: number;
-              priceCents: number;
-              stock: number;
-              /** @default true */
-              isActive: boolean;
             }[];
-          };
         };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["AdminProduct"];
-          };
+        CatalogVariant: {
+            /** Format: uuid */
+            id: string;
+            sizeGrams: number;
+            priceCents: number;
+            inStock: boolean;
         };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Conflict (sold out, closed, invalid status change, duplicate) */
-        409: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/products/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** One product */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["AdminProduct"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    /** Update a product. Sizes left out are deactivated (order history keeps them). */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            name: string;
-            slug: string;
-            /** @enum {string} */
-            roast: "light" | "medium" | "dark";
-            region: string;
-            process?: string | null;
-            altitude?: string | null;
-            variety?: string | null;
-            /** @default  */
-            tagline: string;
-            /** @default [] */
-            tastingNotes: string[];
-            /** @default  */
-            description: string;
-            details?: {
-              /** @default  */
-              storyTitle: string;
-              /** @default  */
-              producer: string;
-              /** @default  */
-              harvest: string;
-              /** @default 0 */
-              acidity: number;
-              /** @default 0 */
-              body: number;
-              /** @default 0 */
-              sweetness: number;
-              /** @default [] */
-              brewMethods: string[];
-              /** @default [] */
-              brewGuide: {
-                value: string;
-                label: string;
-              }[];
-              /** @default [] */
-              gallery: {
-                image: string;
-                /** @default  */
-                alt: string;
-              }[];
+        Error: {
+            error: {
+                /** @example validation_failed */
+                code: string;
+                /** @example Please check the highlighted fields. */
+                message: string;
+                fields?: {
+                    [key: string]: string;
+                };
             };
-            bagColor: string;
-            imageKey?: string | null;
-            /** @default 0 */
-            sortOrder: number;
-            /** @default true */
-            isActive: boolean;
-            variants: {
-              /** Format: uuid */
-              id?: string;
-              sizeGrams: number;
-              priceCents: number;
-              stock: number;
-              /** @default true */
-              isActive: boolean;
-            }[];
-          };
         };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["AdminProduct"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Conflict (sold out, closed, invalid status change, duplicate) */
-        409: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/products/{id}/active": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Show or hide a product on the website */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            isActive: boolean;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/v1/admin/section-types": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Section types staff can add, with labels */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              types: components["schemas"]["SectionTypeInfo"][];
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/sections": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Draft sections of a page in order, and the number of unpublished changes */
-    get: {
-      parameters: {
-        query?: {
-          /** @description "home" or a custom page slug */
-          page?: string;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              sections: components["schemas"]["DraftSection"][];
-              pendingChanges: number;
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Add a section to a page (as a draft, at the end, with default content) */
-    post: {
-      parameters: {
-        query?: {
-          /** @description "home" or a custom page slug */
-          page?: string;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            type: components["schemas"]["SectionType"];
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              /** Format: uuid */
-              id: string;
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/sections/{id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** One section's draft content for the editor */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["SectionDetail"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    /** Save a section's draft. Content is validated against its type's schema. */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            content: {
-              [key: string]: unknown;
-            };
-            visible: boolean;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    post?: never;
-    /** Delete a section (removed from the live site on publish) */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/sections/{id}/visibility": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Show or hide a section (draft) */
-    patch: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            visible: boolean;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    trace?: never;
-  };
-  "/v1/admin/sections/{id}/move": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Move a section up or down (draft) */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          id: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            /** @enum {string} */
-            direction: "up" | "down";
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/publish": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Publish every draft change of a page at once (a custom page goes live on its first publish) */
-    post: {
-      parameters: {
-        query?: {
-          /** @description "home" or a custom page slug */
-          page?: string;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/discard": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Throw away a page's unpublished changes and restore the live version */
-    post: {
-      parameters: {
-        query?: {
-          /** @description "home" or a custom page slug */
-          page?: string;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/pages": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Custom pages (the homepage is not listed) */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": {
-              pages: components["schemas"]["AdminPage"][];
-            };
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Create a custom page (unpublished, with a starter hero section) */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
+        PublicPage: {
             slug: string;
             title: string;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["AdminPage"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Conflict (sold out, closed, invalid status change, duplicate) */
-        409: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/pages/{slug}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** One custom page's settings */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          slug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["AdminPage"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    /** Save a page's title, description and menu settings (live immediately) */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          slug: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
-            title: string;
-            /** @default  */
             description: string;
-            /** @default false */
             showInNav: boolean;
-            /** @default  */
             navLabel: string;
-            /** @default true */
-            visible: boolean;
-            /** @default 0 */
-            sortOrder: number;
-          };
         };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["AdminPage"];
-          };
+        LiveSection: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "hero";
+            content: {
+                /** @default New harvest */
+                eyebrow: string;
+                /** @default Yirgacheffe. */
+                title: string;
+                /** @default Bright. Floral. Ridiculously fresh. */
+                subtitle: string;
+                /** @default Buy */
+                primaryLabel: string;
+                /** @default /beans/yirgacheffe */
+                primaryHref: string;
+                /** @default Learn more */
+                secondaryLabel: string;
+                /** @default #beans */
+                secondaryHref: string;
+                /** @default null */
+                image: string | null;
+                /**
+                 * @default centered
+                 * @enum {string}
+                 */
+                layout: "centered" | "split" | "cover";
+                /**
+                 * @default {
+                 *       "focusX": 50,
+                 *       "focusY": 50,
+                 *       "fit": "cover",
+                 *       "size": "medium",
+                 *       "shape": "auto",
+                 *       "corners": "auto",
+                 *       "overlay": 45
+                 *     }
+                 */
+                imageStyle: {
+                    /** @default 50 */
+                    focusX: number;
+                    /** @default 50 */
+                    focusY: number;
+                    /**
+                     * @default cover
+                     * @enum {string}
+                     */
+                    fit: "cover" | "contain";
+                    /**
+                     * @default medium
+                     * @enum {string}
+                     */
+                    size: "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    corners: "auto" | "none" | "small" | "large";
+                    /** @default 45 */
+                    overlay: number;
+                };
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "product_tiles";
+            content: {
+                /** @default Choose your origin. */
+                title: string;
+                /** @default [] */
+                productSlugs: string[];
+                /**
+                 * @default carousel
+                 * @enum {string}
+                 */
+                layout: "carousel" | "grid";
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "roast_compare";
+            content: {
+                /** @default Which roast is right for you? */
+                title: string;
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "banner";
+            content: {
+                /** @default  */
+                eyebrow: string;
+                /** @default Something new is brewing. */
+                title: string;
+                /** @default  */
+                text: string;
+                /** @default  */
+                buttonLabel: string;
+                /** @default  */
+                buttonHref: string;
+                /**
+                 * @default dark
+                 * @enum {string}
+                 */
+                tone: "dark" | "light" | "accent" | "gold";
+                /** @default null */
+                image: string | null;
+                /**
+                 * @default right
+                 * @enum {string}
+                 */
+                imageSide: "left" | "right";
+                /**
+                 * @default {
+                 *       "focusX": 50,
+                 *       "focusY": 50,
+                 *       "fit": "cover",
+                 *       "size": "medium",
+                 *       "shape": "auto",
+                 *       "corners": "auto",
+                 *       "overlay": 45
+                 *     }
+                 */
+                imageStyle: {
+                    /** @default 50 */
+                    focusX: number;
+                    /** @default 50 */
+                    focusY: number;
+                    /**
+                     * @default cover
+                     * @enum {string}
+                     */
+                    fit: "cover" | "contain";
+                    /**
+                     * @default medium
+                     * @enum {string}
+                     */
+                    size: "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    corners: "auto" | "none" | "small" | "large";
+                    /** @default 45 */
+                    overlay: number;
+                };
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "text_image";
+            content: {
+                /** @default  */
+                eyebrow: string;
+                /** @default Our story. */
+                title: string;
+                /** @default  */
+                body: string;
+                /** @default null */
+                image: string | null;
+                /**
+                 * @default left
+                 * @enum {string}
+                 */
+                imageSide: "left" | "right";
+                /**
+                 * @default {
+                 *       "focusX": 50,
+                 *       "focusY": 50,
+                 *       "fit": "cover",
+                 *       "size": "medium",
+                 *       "shape": "auto",
+                 *       "corners": "auto",
+                 *       "overlay": 45
+                 *     }
+                 */
+                imageStyle: {
+                    /** @default 50 */
+                    focusX: number;
+                    /** @default 50 */
+                    focusY: number;
+                    /**
+                     * @default cover
+                     * @enum {string}
+                     */
+                    fit: "cover" | "contain";
+                    /**
+                     * @default medium
+                     * @enum {string}
+                     */
+                    size: "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    corners: "auto" | "none" | "small" | "large";
+                    /** @default 45 */
+                    overlay: number;
+                };
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "gallery";
+            content: {
+                /** @default  */
+                title: string;
+                /** @default [] */
+                images: {
+                    image: string;
+                    /** @default  */
+                    alt: string;
+                    /** @default 50 */
+                    focusX: number;
+                    /** @default 50 */
+                    focusY: number;
+                }[];
+                /**
+                 * @default grid
+                 * @enum {string}
+                 */
+                layout: "grid" | "mosaic" | "strip";
+                /**
+                 * @default 3
+                 * @enum {string}
+                 */
+                columns: "2" | "3" | "4";
+                /**
+                 * @default square
+                 * @enum {string}
+                 */
+                shape: "square" | "portrait" | "landscape" | "wide";
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "business";
+            content: {
+                /** @default LENS for Business */
+                eyebrow: string;
+                /** @default Your café. Our beans. */
+                title: string;
+                /** @default Bulk orders from 5kg for cafés, offices and resellers. */
+                text: string;
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "telegram";
+            content: {
+                /** @default LENS on Telegram */
+                eyebrow: string;
+                /** @default Order in two taps. */
+                title: string;
+                /** @default Delivery or pickup. Live order updates in chat. */
+                text: string;
+                /** @default Open the Mini App */
+                buttonLabel: string;
+                /** @default null */
+                image: string | null;
+                /**
+                 * @default {
+                 *       "focusX": 50,
+                 *       "focusY": 50,
+                 *       "fit": "cover",
+                 *       "size": "medium",
+                 *       "shape": "auto",
+                 *       "corners": "auto",
+                 *       "overlay": 45
+                 *     }
+                 */
+                imageStyle: {
+                    /** @default 50 */
+                    focusX: number;
+                    /** @default 50 */
+                    focusY: number;
+                    /**
+                     * @default cover
+                     * @enum {string}
+                     */
+                    fit: "cover" | "contain";
+                    /**
+                     * @default medium
+                     * @enum {string}
+                     */
+                    size: "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    corners: "auto" | "none" | "small" | "large";
+                    /** @default 45 */
+                    overlay: number;
+                };
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "faq";
+            content: {
+                /** @default Questions. */
+                title: string;
+                /** @default [] */
+                items: {
+                    q: string;
+                    a: string;
+                }[];
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "visit";
+            content: {
+                /** @default Come smell the roastery. */
+                title: string;
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "features";
+            content: {
+                /** @default  */
+                eyebrow: string;
+                /** @default Why LENS. */
+                title: string;
+                /**
+                 * @default [
+                 *       {
+                 *         "title": "Roasted every week",
+                 *         "text": "Small batches in Addis Ababa, so your beans arrive fresh."
+                 *       },
+                 *       {
+                 *         "title": "Straight from Ethiopia",
+                 *         "text": "Single-origin coffees from the regions that made coffee famous."
+                 *       },
+                 *       {
+                 *         "title": "Delivered to your door",
+                 *         "text": "Order on the website or in Telegram. Delivery or pickup."
+                 *       }
+                 *     ]
+                 */
+                items: {
+                    title: string;
+                    /** @default  */
+                    text: string;
+                }[];
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "testimonials";
+            content: {
+                /** @default What people say. */
+                title: string;
+                /** @default [] */
+                items: {
+                    quote: string;
+                    name: string;
+                    /** @default  */
+                    role: string;
+                }[];
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "stats";
+            content: {
+                /** @default  */
+                title: string;
+                /** @default [] */
+                items: {
+                    value: string;
+                    label: string;
+                }[];
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
+        } | {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "origin_3d";
+            content: {
+                /** @default From the highlands */
+                eyebrow: string;
+                /** @default Grown where the clouds sit. */
+                title: string;
+                /** @default  */
+                text: string;
+                /** @default [] */
+                productSlugs: string[];
+                /** @default  */
+                productSlug: string;
+                /** @default See this coffee */
+                buttonLabel: string;
+                /**
+                 * @default on
+                 * @enum {string}
+                 */
+                chapterStep: "on" | "off";
+                /**
+                 * @default on
+                 * @enum {string}
+                 */
+                chapterFacts: "on" | "off";
+                /**
+                 * @default on
+                 * @enum {string}
+                 */
+                chapterStorm: "on" | "off";
+                /**
+                 * @default on
+                 * @enum {string}
+                 */
+                chapterBrew: "on" | "off";
+                /**
+                 * @default on
+                 * @enum {string}
+                 */
+                chapterLineup: "on" | "off";
+                /** @default The Ethiopian coffee ceremony */
+                brewEyebrow: string;
+                /** @default Ground. */
+                brewWord1: string;
+                /** @default Roasted beans, ground fresh. */
+                brewLine1: string;
+                /** @default Brewed. */
+                brewWord2: string;
+                /** @default In a clay jebena, the way coffee is made at home across Ethiopia. */
+                brewLine2: string;
+                /** @default Poured. */
+                brewWord3: string;
+                /** @default From high, into a small cini. Three rounds follow: abol, tona and baraka. */
+                brewLine3: string;
+                /** @default  */
+                lineupTitle: string;
+                /**
+                 * @default {
+                 *       "background": "auto",
+                 *       "backgroundImage": null,
+                 *       "overlay": 55,
+                 *       "spacing": "auto",
+                 *       "align": "auto",
+                 *       "headingSize": "auto",
+                 *       "animation": "auto",
+                 *       "anchor": "",
+                 *       "hideOn": "none"
+                 *     }
+                 */
+                design: {
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    background: "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
+                    /** @default null */
+                    backgroundImage: string | null;
+                    /** @default 55 */
+                    overlay: number;
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    align: "auto" | "left" | "center";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    headingSize: "auto" | "small" | "large" | "xlarge";
+                    /**
+                     * @default auto
+                     * @enum {string}
+                     */
+                    animation: "auto" | "fade" | "zoom" | "none";
+                    /** @default  */
+                    anchor: string;
+                    /**
+                     * @default none
+                     * @enum {string}
+                     */
+                    hideOn: "none" | "mobile" | "desktop";
+                };
+            };
         };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Not found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    post?: never;
-    /** Delete a custom page and its sections (removed from the website immediately). Deleting a page that doesn't exist succeeds. */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          slug: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Ok"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/settings": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Shop settings */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["ShopSettings"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    /** Save shop settings (live immediately). The footer is not changed here: it has its own save (PUT /settings/footer). */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
+        ShopSettings: {
             /** @default LENS Coffee */
             shopName: string;
             /** @default  */
@@ -2236,1817 +3756,353 @@ export interface paths {
              *     }
              */
             announcement: {
-              /** @default false */
-              enabled: boolean;
-              /** @default  */
-              text: string;
+                /** @default false */
+                enabled: boolean;
+                /** @default  */
+                text: string;
             };
             /** @default true */
             acceptingOrders: boolean;
-          };
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["ShopSettings"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/settings/footer": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Save only the website footer (live immediately); every other setting is kept as saved */
-    put: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
             /**
-             * @default Fresh Ethiopian coffee,
-             *     roasted in Addis Ababa.
+             * @default {
+             *       "headline": "Fresh Ethiopian coffee,\nroasted in Addis Ababa.",
+             *       "text": "Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground.",
+             *       "buttonLabel": "Order on Telegram",
+             *       "buttonHref": "",
+             *       "showOpenNow": true,
+             *       "columns": [
+             *         {
+             *           "title": "Shop",
+             *           "links": [
+             *             {
+             *               "label": "Beans",
+             *               "href": "/#beans"
+             *             },
+             *             {
+             *               "label": "Compare roasts",
+             *               "href": "/#roast"
+             *             },
+             *             {
+             *               "label": "Business",
+             *               "href": "/#business"
+             *             },
+             *             {
+             *               "label": "Visit",
+             *               "href": "/#visit"
+             *             },
+             *             {
+             *               "label": "Your bag",
+             *               "href": "/bag"
+             *             }
+             *           ]
+             *         }
+             *       ],
+             *       "showPages": true,
+             *       "showSocials": true,
+             *       "bigWordmark": true,
+             *       "note": "Roasted in Ethiopia."
+             *     }
              */
-            headline: string;
-            /** @default Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground. */
-            text: string;
-            /** @default Order on Telegram */
-            buttonLabel: string;
-            /** @default  */
-            buttonHref: string;
-            /** @default true */
-            showOpenNow: boolean;
-            /**
-             * @default [
-             *       {
-             *         "title": "Shop",
-             *         "links": [
-             *           {
-             *             "label": "Beans",
-             *             "href": "/#beans"
-             *           },
-             *           {
-             *             "label": "Compare roasts",
-             *             "href": "/#roast"
-             *           },
-             *           {
-             *             "label": "Business",
-             *             "href": "/#business"
-             *           },
-             *           {
-             *             "label": "Visit",
-             *             "href": "/#visit"
-             *           },
-             *           {
-             *             "label": "Your bag",
-             *             "href": "/bag"
-             *           }
-             *         ]
-             *       }
-             *     ]
-             */
-            columns: {
-              title: string;
-              /** @default [] */
-              links: {
-                label: string;
-                href: string;
-              }[];
+            footer: {
+                /**
+                 * @default Fresh Ethiopian coffee,
+                 *     roasted in Addis Ababa.
+                 */
+                headline: string;
+                /** @default Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground. */
+                text: string;
+                /** @default Order on Telegram */
+                buttonLabel: string;
+                /** @default  */
+                buttonHref: string;
+                /** @default true */
+                showOpenNow: boolean;
+                /**
+                 * @default [
+                 *       {
+                 *         "title": "Shop",
+                 *         "links": [
+                 *           {
+                 *             "label": "Beans",
+                 *             "href": "/#beans"
+                 *           },
+                 *           {
+                 *             "label": "Compare roasts",
+                 *             "href": "/#roast"
+                 *           },
+                 *           {
+                 *             "label": "Business",
+                 *             "href": "/#business"
+                 *           },
+                 *           {
+                 *             "label": "Visit",
+                 *             "href": "/#visit"
+                 *           },
+                 *           {
+                 *             "label": "Your bag",
+                 *             "href": "/bag"
+                 *           }
+                 *         ]
+                 *       }
+                 *     ]
+                 */
+                columns: {
+                    title: string;
+                    /** @default [] */
+                    links: {
+                        label: string;
+                        href: string;
+                    }[];
+                }[];
+                /** @default true */
+                showPages: boolean;
+                /** @default true */
+                showSocials: boolean;
+                /** @default true */
+                bigWordmark: boolean;
+                /** @default Roasted in Ethiopia. */
+                note: string;
+            };
+        };
+        PlacedOrder: {
+            code: string;
+            totalCents: number;
+            duplicate: boolean;
+        };
+        PublicOrder: {
+            code: string;
+            status: components["schemas"]["OrderStatus"];
+            fulfillment: components["schemas"]["Fulfillment"];
+            subtotalCents: number;
+            deliveryFeeCents: number;
+            totalCents: number;
+            /** Format: date-time */
+            createdAt: string;
+            items: {
+                productName: string;
+                sizeGrams: number;
+                quantity: number;
+                unitPriceCents: number;
             }[];
-            /** @default true */
-            showPages: boolean;
-            /** @default true */
-            showSocials: boolean;
-            /** @default true */
-            bigWordmark: boolean;
-            /** @default Roasted in Ethiopia. */
-            note: string;
-          };
+            events: {
+                toStatus: components["schemas"]["OrderStatus"];
+                /** Format: date-time */
+                createdAt: string;
+            }[];
         };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["ShopSettings"];
-          };
+        /** @enum {string} */
+        OrderStatus: "new" | "confirmed" | "packing" | "out_for_delivery" | "ready_for_pickup" | "completed" | "cancelled";
+        /** @enum {string} */
+        Fulfillment: "delivery" | "pickup";
+        Ok: {
+            /** @enum {boolean} */
+            ok: true;
         };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
+        CustomerOrderSummary: {
+            code: string;
+            status: components["schemas"]["OrderStatus"];
+            fulfillment: components["schemas"]["Fulfillment"];
+            totalCents: number;
+            /** Format: date-time */
+            createdAt: string;
+            itemCount: number;
         };
-        /** @description Conflict (sold out, closed, invalid status change, duplicate) */
-        409: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/uploads": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Get a presigned POST to upload one image straight to object storage */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": {
+        StaffUser: {
+            id: string;
+            name: string;
+            email: string;
             /** @enum {string} */
-            folder: "products" | "site";
-            contentType: string;
-            size: number;
-          };
+            role: "owner" | "staff";
         };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["UploadTicket"];
-          };
-        };
-        /** @description Not signed in, or the Telegram session is invalid */
-        401: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-        /** @description Validation failed; `error.fields` lists the problems */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "application/json": components["schemas"]["Error"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-}
-export type webhooks = Record<string, never>;
-export interface components {
-  schemas: {
-    CatalogProduct: {
-      /** Format: uuid */
-      id: string;
-      slug: string;
-      name: string;
-      roast: components["schemas"]["Roast"];
-      region: string;
-      process: string | null;
-      altitude: string | null;
-      variety: string | null;
-      tagline: string;
-      tastingNotes: string[];
-      description: string;
-      imageUrl: string | null;
-      bagColor: string;
-      details: components["schemas"]["ProductDetails"];
-      variants: components["schemas"]["CatalogVariant"][];
-      fromPriceCents: number | null;
-    };
-    /** @enum {string} */
-    Roast: "light" | "medium" | "dark";
-    ProductDetails: {
-      /** @default  */
-      storyTitle: string;
-      /** @default  */
-      producer: string;
-      /** @default  */
-      harvest: string;
-      /** @default 0 */
-      acidity: number;
-      /** @default 0 */
-      body: number;
-      /** @default 0 */
-      sweetness: number;
-      /** @default [] */
-      brewMethods: string[];
-      /** @default [] */
-      brewGuide: {
-        value: string;
-        label: string;
-      }[];
-      /** @default [] */
-      gallery: {
-        image: string;
-        /** @default  */
-        alt: string;
-      }[];
-    };
-    CatalogVariant: {
-      /** Format: uuid */
-      id: string;
-      sizeGrams: number;
-      priceCents: number;
-      inStock: boolean;
-    };
-    Error: {
-      error: {
-        /** @example validation_failed */
-        code: string;
-        /** @example Please check the highlighted fields. */
-        message: string;
-        fields?: {
-          [key: string]: string;
-        };
-      };
-    };
-    PublicPage: {
-      slug: string;
-      title: string;
-      description: string;
-      showInNav: boolean;
-      navLabel: string;
-    };
-    LiveSection:
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "hero";
-          content: {
-            /** @default New harvest */
-            eyebrow: string;
-            /** @default Yirgacheffe. */
-            title: string;
-            /** @default Bright. Floral. Ridiculously fresh. */
-            subtitle: string;
-            /** @default Buy */
-            primaryLabel: string;
-            /** @default /beans/yirgacheffe */
-            primaryHref: string;
-            /** @default Learn more */
-            secondaryLabel: string;
-            /** @default #beans */
-            secondaryHref: string;
-            /** @default null */
-            image: string | null;
-            /**
-             * @default centered
-             * @enum {string}
-             */
-            layout: "centered" | "split" | "cover";
-            /**
-             * @default {
-             *       "focusX": 50,
-             *       "focusY": 50,
-             *       "fit": "cover",
-             *       "size": "medium",
-             *       "shape": "auto",
-             *       "corners": "auto",
-             *       "overlay": 45
-             *     }
-             */
-            imageStyle: {
-              /** @default 50 */
-              focusX: number;
-              /** @default 50 */
-              focusY: number;
-              /**
-               * @default cover
-               * @enum {string}
-               */
-              fit: "cover" | "contain";
-              /**
-               * @default medium
-               * @enum {string}
-               */
-              size: "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              corners: "auto" | "none" | "small" | "large";
-              /** @default 45 */
-              overlay: number;
-            };
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "product_tiles";
-          content: {
-            /** @default Choose your origin. */
-            title: string;
-            /** @default [] */
-            productSlugs: string[];
-            /**
-             * @default carousel
-             * @enum {string}
-             */
-            layout: "carousel" | "grid";
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "roast_compare";
-          content: {
-            /** @default Which roast is right for you? */
-            title: string;
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "banner";
-          content: {
-            /** @default  */
-            eyebrow: string;
-            /** @default Something new is brewing. */
-            title: string;
-            /** @default  */
-            text: string;
-            /** @default  */
-            buttonLabel: string;
-            /** @default  */
-            buttonHref: string;
-            /**
-             * @default dark
-             * @enum {string}
-             */
-            tone: "dark" | "light" | "accent" | "gold";
-            /** @default null */
-            image: string | null;
-            /**
-             * @default right
-             * @enum {string}
-             */
-            imageSide: "left" | "right";
-            /**
-             * @default {
-             *       "focusX": 50,
-             *       "focusY": 50,
-             *       "fit": "cover",
-             *       "size": "medium",
-             *       "shape": "auto",
-             *       "corners": "auto",
-             *       "overlay": 45
-             *     }
-             */
-            imageStyle: {
-              /** @default 50 */
-              focusX: number;
-              /** @default 50 */
-              focusY: number;
-              /**
-               * @default cover
-               * @enum {string}
-               */
-              fit: "cover" | "contain";
-              /**
-               * @default medium
-               * @enum {string}
-               */
-              size: "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              corners: "auto" | "none" | "small" | "large";
-              /** @default 45 */
-              overlay: number;
-            };
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "text_image";
-          content: {
-            /** @default  */
-            eyebrow: string;
-            /** @default Our story. */
-            title: string;
-            /** @default  */
-            body: string;
-            /** @default null */
-            image: string | null;
-            /**
-             * @default left
-             * @enum {string}
-             */
-            imageSide: "left" | "right";
-            /**
-             * @default {
-             *       "focusX": 50,
-             *       "focusY": 50,
-             *       "fit": "cover",
-             *       "size": "medium",
-             *       "shape": "auto",
-             *       "corners": "auto",
-             *       "overlay": 45
-             *     }
-             */
-            imageStyle: {
-              /** @default 50 */
-              focusX: number;
-              /** @default 50 */
-              focusY: number;
-              /**
-               * @default cover
-               * @enum {string}
-               */
-              fit: "cover" | "contain";
-              /**
-               * @default medium
-               * @enum {string}
-               */
-              size: "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              corners: "auto" | "none" | "small" | "large";
-              /** @default 45 */
-              overlay: number;
-            };
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "gallery";
-          content: {
-            /** @default  */
-            title: string;
-            /** @default [] */
-            images: {
-              image: string;
-              /** @default  */
-              alt: string;
-              /** @default 50 */
-              focusX: number;
-              /** @default 50 */
-              focusY: number;
+        Dashboard: {
+            ordersToday: number;
+            revenueTodayCents: number;
+            waiting: number;
+            bulkNew: number;
+            lowStock: {
+                name: string;
+                sizeGrams: number;
+                stock: number;
             }[];
-            /**
-             * @default grid
-             * @enum {string}
-             */
-            layout: "grid" | "mosaic" | "strip";
-            /**
-             * @default 3
-             * @enum {string}
-             */
-            columns: "2" | "3" | "4";
-            /**
-             * @default square
-             * @enum {string}
-             */
-            shape: "square" | "portrait" | "landscape" | "wide";
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
+            openCounts: {
+                new?: number;
+                confirmed?: number;
+                packing?: number;
+                out_for_delivery?: number;
+                ready_for_pickup?: number;
+                completed?: number;
+                cancelled?: number;
             };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "business";
-          content: {
-            /** @default LENS for Business */
-            eyebrow: string;
-            /** @default Your café. Our beans. */
-            title: string;
-            /** @default Bulk orders from 5kg for cafés, offices and resellers. */
-            text: string;
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "telegram";
-          content: {
-            /** @default LENS on Telegram */
-            eyebrow: string;
-            /** @default Order in two taps. */
-            title: string;
-            /** @default Delivery or pickup. Live order updates in chat. */
-            text: string;
-            /** @default Open the Mini App */
-            buttonLabel: string;
-            /** @default null */
-            image: string | null;
-            /**
-             * @default {
-             *       "focusX": 50,
-             *       "focusY": 50,
-             *       "fit": "cover",
-             *       "size": "medium",
-             *       "shape": "auto",
-             *       "corners": "auto",
-             *       "overlay": 45
-             *     }
-             */
-            imageStyle: {
-              /** @default 50 */
-              focusX: number;
-              /** @default 50 */
-              focusY: number;
-              /**
-               * @default cover
-               * @enum {string}
-               */
-              fit: "cover" | "contain";
-              /**
-               * @default medium
-               * @enum {string}
-               */
-              size: "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              shape: "auto" | "square" | "portrait" | "tall" | "landscape" | "wide" | "circle";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              corners: "auto" | "none" | "small" | "large";
-              /** @default 45 */
-              overlay: number;
-            };
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "faq";
-          content: {
-            /** @default Questions. */
-            title: string;
-            /** @default [] */
+        };
+        AdminOrderListItem: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            status: components["schemas"]["OrderStatus"];
+            fulfillment: components["schemas"]["Fulfillment"];
+            channel: components["schemas"]["Channel"];
+            totalCents: number;
+            /** Format: date-time */
+            createdAt: string;
+            customerName: string;
+            customerPhone: string;
             items: {
-              q: string;
-              a: string;
+                productName: string;
+                sizeGrams: number;
+                quantity: number;
             }[];
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "visit";
-          content: {
-            /** @default Come smell the roastery. */
-            title: string;
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "features";
-          content: {
-            /** @default  */
-            eyebrow: string;
-            /** @default Why LENS. */
-            title: string;
-            /**
-             * @default [
-             *       {
-             *         "title": "Roasted every week",
-             *         "text": "Small batches in Addis Ababa, so your beans arrive fresh."
-             *       },
-             *       {
-             *         "title": "Straight from Ethiopia",
-             *         "text": "Single-origin coffees from the regions that made coffee famous."
-             *       },
-             *       {
-             *         "title": "Delivered to your door",
-             *         "text": "Order on the website or in Telegram. Delivery or pickup."
-             *       }
-             *     ]
-             */
-            items: {
-              title: string;
-              /** @default  */
-              text: string;
-            }[];
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "testimonials";
-          content: {
-            /** @default What people say. */
-            title: string;
-            /** @default [] */
-            items: {
-              quote: string;
-              name: string;
-              /** @default  */
-              role: string;
-            }[];
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
-        }
-      | {
-          /** Format: uuid */
-          id: string;
-          /** @enum {string} */
-          type: "stats";
-          content: {
-            /** @default  */
-            title: string;
-            /** @default [] */
-            items: {
-              value: string;
-              label: string;
-            }[];
-            /**
-             * @default {
-             *       "background": "auto",
-             *       "backgroundImage": null,
-             *       "overlay": 55,
-             *       "spacing": "auto",
-             *       "align": "auto",
-             *       "headingSize": "auto",
-             *       "animation": "auto",
-             *       "anchor": "",
-             *       "hideOn": "none"
-             *     }
-             */
-            design: {
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              background:
-                "auto" | "black" | "charcoal" | "light" | "white" | "orange" | "gold" | "image";
-              /** @default null */
-              backgroundImage: string | null;
-              /** @default 55 */
-              overlay: number;
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              spacing: "auto" | "none" | "small" | "medium" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              align: "auto" | "left" | "center";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              headingSize: "auto" | "small" | "large" | "xlarge";
-              /**
-               * @default auto
-               * @enum {string}
-               */
-              animation: "auto" | "fade" | "zoom" | "none";
-              /** @default  */
-              anchor: string;
-              /**
-               * @default none
-               * @enum {string}
-               */
-              hideOn: "none" | "mobile" | "desktop";
-            };
-          };
         };
-    ShopSettings: {
-      /** @default LENS Coffee */
-      shopName: string;
-      /** @default  */
-      address: string;
-      /** @default Addis Ababa */
-      city: string;
-      /** @default Mon–Sat · 8:00–19:00 */
-      openingHours: string;
-      /** @default  */
-      phone: string;
-      /** @default  */
-      telegramUsername: string;
-      /** @default  */
-      instagramUsername: string;
-      /** @default  */
-      tiktokUsername: string;
-      /** @default  */
-      mapUrl: string | "";
-      /** @default 15000 */
-      deliveryFeeCents: number;
-      /** @default 0 */
-      freeDeliveryThresholdCents: number;
-      /** @default  */
-      deliveryAreas: string;
-      /** @default Ready in about 1 hour */
-      pickupReadyText: string;
-      /**
-       * @default {
-       *       "enabled": false,
-       *       "text": ""
-       *     }
-       */
-      announcement: {
-        /** @default false */
-        enabled: boolean;
-        /** @default  */
-        text: string;
-      };
-      /** @default true */
-      acceptingOrders: boolean;
-      /**
-       * @default {
-       *       "headline": "Fresh Ethiopian coffee,\nroasted in Addis Ababa.",
-       *       "text": "Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground.",
-       *       "buttonLabel": "Order on Telegram",
-       *       "buttonHref": "",
-       *       "showOpenNow": true,
-       *       "columns": [
-       *         {
-       *           "title": "Shop",
-       *           "links": [
-       *             {
-       *               "label": "Beans",
-       *               "href": "/#beans"
-       *             },
-       *             {
-       *               "label": "Compare roasts",
-       *               "href": "/#roast"
-       *             },
-       *             {
-       *               "label": "Business",
-       *               "href": "/#business"
-       *             },
-       *             {
-       *               "label": "Visit",
-       *               "href": "/#visit"
-       *             },
-       *             {
-       *               "label": "Your bag",
-       *               "href": "/bag"
-       *             }
-       *           ]
-       *         }
-       *       ],
-       *       "showPages": true,
-       *       "showSocials": true,
-       *       "bigWordmark": true,
-       *       "note": "Roasted in Ethiopia."
-       *     }
-       */
-      footer: {
-        /**
-         * @default Fresh Ethiopian coffee,
-         *     roasted in Addis Ababa.
-         */
-        headline: string;
-        /** @default Whole-bean Ethiopian coffee, roasted in Addis Ababa. Whole beans only. Never pre-ground. */
-        text: string;
-        /** @default Order on Telegram */
-        buttonLabel: string;
-        /** @default  */
-        buttonHref: string;
-        /** @default true */
-        showOpenNow: boolean;
-        /**
-         * @default [
-         *       {
-         *         "title": "Shop",
-         *         "links": [
-         *           {
-         *             "label": "Beans",
-         *             "href": "/#beans"
-         *           },
-         *           {
-         *             "label": "Compare roasts",
-         *             "href": "/#roast"
-         *           },
-         *           {
-         *             "label": "Business",
-         *             "href": "/#business"
-         *           },
-         *           {
-         *             "label": "Visit",
-         *             "href": "/#visit"
-         *           },
-         *           {
-         *             "label": "Your bag",
-         *             "href": "/bag"
-         *           }
-         *         ]
-         *       }
-         *     ]
-         */
-        columns: {
-          title: string;
-          /** @default [] */
-          links: {
+        /** @enum {string} */
+        Channel: "website" | "telegram";
+        AdminOrderDetail: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            status: components["schemas"]["OrderStatus"];
+            fulfillment: components["schemas"]["Fulfillment"];
+            channel: components["schemas"]["Channel"];
+            deliveryAddress: string | null;
+            notes: string | null;
+            subtotalCents: number;
+            deliveryFeeCents: number;
+            totalCents: number;
+            /** Format: date-time */
+            createdAt: string;
+            customer: {
+                name: string;
+                phone: string;
+                telegramUsername: string | null;
+            };
+            items: {
+                /** Format: uuid */
+                id: string;
+                productName: string;
+                sizeGrams: number;
+                quantity: number;
+                unitPriceCents: number;
+            }[];
+            history: {
+                toStatus: components["schemas"]["OrderStatus"];
+                source: string;
+                /** Format: date-time */
+                createdAt: string;
+                actor: string | null;
+            }[];
+            allowedNext: components["schemas"]["OrderStatus"][];
+        };
+        BulkRequest: {
+            /** Format: uuid */
+            id: string;
+            businessName: string;
+            contactName: string | null;
+            phone: string;
+            coffeePreference: string | null;
+            quantityKg: number;
+            notes: string | null;
+            status: components["schemas"]["BulkStatus"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {string} */
+        BulkStatus: "new" | "quoted" | "won" | "lost";
+        AdminProduct: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            name: string;
+            roast: components["schemas"]["Roast"];
+            region: string;
+            process: string | null;
+            altitude: string | null;
+            variety: string | null;
+            tagline: string;
+            tastingNotes: string[];
+            description: string;
+            bagColor: string;
+            details: components["schemas"]["ProductDetails"];
+            detailPreviews: {
+                [key: string]: string;
+            };
+            imageKey: string | null;
+            imageUrl: string | null;
+            sortOrder: number;
+            isActive: boolean;
+            variants: components["schemas"]["AdminVariant"][];
+        };
+        AdminVariant: {
+            /** Format: uuid */
+            id: string;
+            sizeGrams: number;
+            priceCents: number;
+            stock: number;
+            isActive: boolean;
+            sku: string;
+        };
+        SectionTypeInfo: {
+            type: components["schemas"]["SectionType"];
             label: string;
-            href: string;
-          }[];
-        }[];
-        /** @default true */
-        showPages: boolean;
-        /** @default true */
-        showSocials: boolean;
-        /** @default true */
-        bigWordmark: boolean;
-        /** @default Roasted in Ethiopia. */
-        note: string;
-      };
+            description: string;
+        };
+        /** @enum {string} */
+        SectionType: "hero" | "product_tiles" | "roast_compare" | "banner" | "text_image" | "gallery" | "business" | "telegram" | "faq" | "visit" | "features" | "testimonials" | "stats" | "origin_3d";
+        DraftSection: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["SectionType"];
+            content: {
+                [key: string]: unknown;
+            };
+            visible: boolean;
+            position: number;
+            isLive: boolean;
+            changed: boolean;
+            summary: string;
+        };
+        SectionDetail: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["SectionType"];
+            content: {
+                [key: string]: unknown;
+            };
+            visible: boolean;
+            isLive: boolean;
+            previews: {
+                [key: string]: string;
+            };
+        };
+        AdminPage: {
+            title: string;
+            /** @default  */
+            description: string;
+            /** @default false */
+            showInNav: boolean;
+            /** @default  */
+            navLabel: string;
+            /** @default true */
+            visible: boolean;
+            /** @default 0 */
+            sortOrder: number;
+            slug: string;
+            /** Format: date-time */
+            publishedAt: string | null;
+            sectionCount: number;
+            pendingChanges: number;
+        };
+        UploadTicket: {
+            url: string;
+            fields: {
+                [key: string]: string;
+            };
+            key: string;
+            publicUrl: string;
+        };
     };
-    PlacedOrder: {
-      code: string;
-      totalCents: number;
-      duplicate: boolean;
-    };
-    PublicOrder: {
-      code: string;
-      status: components["schemas"]["OrderStatus"];
-      fulfillment: components["schemas"]["Fulfillment"];
-      subtotalCents: number;
-      deliveryFeeCents: number;
-      totalCents: number;
-      /** Format: date-time */
-      createdAt: string;
-      items: {
-        productName: string;
-        sizeGrams: number;
-        quantity: number;
-        unitPriceCents: number;
-      }[];
-      events: {
-        toStatus: components["schemas"]["OrderStatus"];
-        /** Format: date-time */
-        createdAt: string;
-      }[];
-    };
-    /** @enum {string} */
-    OrderStatus:
-      | "new"
-      | "confirmed"
-      | "packing"
-      | "out_for_delivery"
-      | "ready_for_pickup"
-      | "completed"
-      | "cancelled";
-    /** @enum {string} */
-    Fulfillment: "delivery" | "pickup";
-    Ok: {
-      /** @enum {boolean} */
-      ok: true;
-    };
-    CustomerOrderSummary: {
-      code: string;
-      status: components["schemas"]["OrderStatus"];
-      fulfillment: components["schemas"]["Fulfillment"];
-      totalCents: number;
-      /** Format: date-time */
-      createdAt: string;
-      itemCount: number;
-    };
-    StaffUser: {
-      id: string;
-      name: string;
-      email: string;
-      /** @enum {string} */
-      role: "owner" | "staff";
-    };
-    Dashboard: {
-      ordersToday: number;
-      revenueTodayCents: number;
-      waiting: number;
-      bulkNew: number;
-      lowStock: {
-        name: string;
-        sizeGrams: number;
-        stock: number;
-      }[];
-      openCounts: {
-        new?: number;
-        confirmed?: number;
-        packing?: number;
-        out_for_delivery?: number;
-        ready_for_pickup?: number;
-        completed?: number;
-        cancelled?: number;
-      };
-    };
-    AdminOrderListItem: {
-      /** Format: uuid */
-      id: string;
-      code: string;
-      status: components["schemas"]["OrderStatus"];
-      fulfillment: components["schemas"]["Fulfillment"];
-      channel: components["schemas"]["Channel"];
-      totalCents: number;
-      /** Format: date-time */
-      createdAt: string;
-      customerName: string;
-      customerPhone: string;
-      items: {
-        productName: string;
-        sizeGrams: number;
-        quantity: number;
-      }[];
-    };
-    /** @enum {string} */
-    Channel: "website" | "telegram";
-    AdminOrderDetail: {
-      /** Format: uuid */
-      id: string;
-      code: string;
-      status: components["schemas"]["OrderStatus"];
-      fulfillment: components["schemas"]["Fulfillment"];
-      channel: components["schemas"]["Channel"];
-      deliveryAddress: string | null;
-      notes: string | null;
-      subtotalCents: number;
-      deliveryFeeCents: number;
-      totalCents: number;
-      /** Format: date-time */
-      createdAt: string;
-      customer: {
-        name: string;
-        phone: string;
-        telegramUsername: string | null;
-      };
-      items: {
-        /** Format: uuid */
-        id: string;
-        productName: string;
-        sizeGrams: number;
-        quantity: number;
-        unitPriceCents: number;
-      }[];
-      history: {
-        toStatus: components["schemas"]["OrderStatus"];
-        source: string;
-        /** Format: date-time */
-        createdAt: string;
-        actor: string | null;
-      }[];
-      allowedNext: components["schemas"]["OrderStatus"][];
-    };
-    BulkRequest: {
-      /** Format: uuid */
-      id: string;
-      businessName: string;
-      contactName: string | null;
-      phone: string;
-      coffeePreference: string | null;
-      quantityKg: number;
-      notes: string | null;
-      status: components["schemas"]["BulkStatus"];
-      /** Format: date-time */
-      createdAt: string;
-    };
-    /** @enum {string} */
-    BulkStatus: "new" | "quoted" | "won" | "lost";
-    AdminProduct: {
-      /** Format: uuid */
-      id: string;
-      slug: string;
-      name: string;
-      roast: components["schemas"]["Roast"];
-      region: string;
-      process: string | null;
-      altitude: string | null;
-      variety: string | null;
-      tagline: string;
-      tastingNotes: string[];
-      description: string;
-      bagColor: string;
-      details: components["schemas"]["ProductDetails"];
-      detailPreviews: {
-        [key: string]: string;
-      };
-      imageKey: string | null;
-      imageUrl: string | null;
-      sortOrder: number;
-      isActive: boolean;
-      variants: components["schemas"]["AdminVariant"][];
-    };
-    AdminVariant: {
-      /** Format: uuid */
-      id: string;
-      sizeGrams: number;
-      priceCents: number;
-      stock: number;
-      isActive: boolean;
-      sku: string;
-    };
-    SectionTypeInfo: {
-      type: components["schemas"]["SectionType"];
-      label: string;
-      description: string;
-    };
-    /** @enum {string} */
-    SectionType:
-      | "hero"
-      | "product_tiles"
-      | "roast_compare"
-      | "banner"
-      | "text_image"
-      | "gallery"
-      | "business"
-      | "telegram"
-      | "faq"
-      | "visit"
-      | "features"
-      | "testimonials"
-      | "stats";
-    DraftSection: {
-      /** Format: uuid */
-      id: string;
-      type: components["schemas"]["SectionType"];
-      content: {
-        [key: string]: unknown;
-      };
-      visible: boolean;
-      position: number;
-      isLive: boolean;
-      changed: boolean;
-      summary: string;
-    };
-    SectionDetail: {
-      /** Format: uuid */
-      id: string;
-      type: components["schemas"]["SectionType"];
-      content: {
-        [key: string]: unknown;
-      };
-      visible: boolean;
-      isLive: boolean;
-      previews: {
-        [key: string]: string;
-      };
-    };
-    AdminPage: {
-      title: string;
-      /** @default  */
-      description: string;
-      /** @default false */
-      showInNav: boolean;
-      /** @default  */
-      navLabel: string;
-      /** @default true */
-      visible: boolean;
-      /** @default 0 */
-      sortOrder: number;
-      slug: string;
-      /** Format: date-time */
-      publishedAt: string | null;
-      sectionCount: number;
-      pendingChanges: number;
-    };
-    UploadTicket: {
-      url: string;
-      fields: {
-        [key: string]: string;
-      };
-      key: string;
-      publicUrl: string;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

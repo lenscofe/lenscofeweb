@@ -7,13 +7,26 @@ import { cart } from "@/lib/cart";
 import { formatEtb, formatGrams } from "@/lib/money";
 import type { CatalogProduct } from "@/api/types";
 
-export function BuyPanel({ product }: { product: CatalogProduct }) {
+/**
+ * `tone`: "dark" (the default, on the site's black) or "wash" (on a coffee's colour room: every
+ * colour comes from the page's --ink and --soft, so it reads on light and dark coffees alike).
+ */
+export function BuyPanel({
+  product,
+  tone = "dark",
+}: {
+  product: CatalogProduct;
+  tone?: "dark" | "wash";
+}) {
+  const wash = tone === "wash";
+  const soft = wash ? "text-(--soft)" : "text-ash";
+  const strong = wash ? "text-(--ink)" : "text-mist";
   const firstInStock = product.variants.find((v) => v.inStock) ?? product.variants[0];
   const [variantId, setVariantId] = useState(firstInStock?.id);
   const [added, setAdded] = useState(false);
   const variant = product.variants.find((v) => v.id === variantId);
 
-  if (!variant) return <p className="text-ash">This coffee is currently unavailable.</p>;
+  if (!variant) return <p className={soft}>This coffee is currently unavailable.</p>;
 
   function add() {
     if (!variant) return;
@@ -31,7 +44,7 @@ export function BuyPanel({ product }: { product: CatalogProduct }) {
   return (
     <div className="flex flex-col gap-7">
       <fieldset>
-        <legend className="text-ash mb-2.5 text-[13px]">Size</legend>
+        <legend className={`${soft} mb-2.5 text-[13px]`}>Size</legend>
         <div className="grid grid-cols-3 gap-2.5">
           {product.variants.map((v) => {
             const selected = v.id === variantId;
@@ -45,10 +58,18 @@ export function BuyPanel({ product }: { product: CatalogProduct }) {
                   setVariantId(v.id);
                   setAdded(false);
                 }}
-                className={`flex min-h-[72px] flex-col items-center justify-center rounded-2xl border text-[17px] font-semibold transition-colors disabled:opacity-40 ${selected ? "border-accent bg-accent/8" : "border-smoke hover:border-ash"}`}
+                className={`flex min-h-[72px] flex-col items-center justify-center rounded-2xl border text-[17px] font-semibold transition-colors disabled:opacity-40 ${
+                  wash
+                    ? selected
+                      ? "border-current bg-current/10"
+                      : "border-current/20 hover:border-current/50"
+                    : selected
+                      ? "border-accent bg-accent/8"
+                      : "border-smoke hover:border-ash"
+                }`}
               >
                 {formatGrams(v.sizeGrams)}
-                <span className="text-ash text-xs font-normal">
+                <span className={`${soft} text-xs font-normal`}>
                   {v.inStock ? formatEtb(v.priceCents) : "Sold out"}
                 </span>
               </button>
@@ -57,33 +78,41 @@ export function BuyPanel({ product }: { product: CatalogProduct }) {
         </div>
       </fieldset>
 
-      <Button size="lg" variant="light" onClick={add} disabled={!variant.inStock}>
+      <Button
+        size="lg"
+        variant="light"
+        onClick={add}
+        disabled={!variant.inStock}
+        className={wash ? "!bg-(--ink) !text-(--paper) hover:opacity-90" : undefined}
+      >
         {variant.inStock ? `Add to bag · ${formatEtb(variant.priceCents)}` : "Sold out"}
       </Button>
       <p aria-live="polite" className="-mt-4 min-h-6 text-center text-[15px]">
         {added && (
           <>
             Added to your bag.{" "}
-            <Link href="/bag" className="text-accent hover:underline">
+            <Link href="/bag" className={wash ? "underline" : "text-accent hover:underline"}>
               View bag ›
             </Link>
           </>
         )}
       </p>
 
-      <div className="border-charcoal text-ash grid grid-cols-3 gap-3 border-t pt-5 text-xs leading-snug">
+      <div
+        className={`grid grid-cols-3 gap-3 border-t pt-5 text-xs leading-snug ${wash ? "border-current/15 text-(--soft)" : "border-charcoal text-ash"}`}
+      >
         <span>
-          <b className="text-mist font-semibold">Roasted to order</b>
+          <b className={`${strong} font-semibold`}>Roasted to order</b>
           <br />
           Packed within 48 h
         </span>
         <span>
-          <b className="text-mist font-semibold">Delivery or pickup</b>
+          <b className={`${strong} font-semibold`}>Delivery or pickup</b>
           <br />
           Pay when you receive
         </span>
         <span>
-          <b className="text-mist font-semibold">Order on Telegram</b>
+          <b className={`${strong} font-semibold`}>Order on Telegram</b>
           <br />
           Live updates in chat
         </span>

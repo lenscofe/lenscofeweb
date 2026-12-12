@@ -106,3 +106,11 @@ export function productJsonLd(product: CatalogProduct, url: string): Record<stri
 export function toJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
+
+/** The standard LENS recipe, used when a coffee has no brew guide of its own. */
+export const DEFAULT_GUIDE = [
+  { value: "15 g", label: "Whole beans, ground just before brewing" },
+  { value: "250 ml", label: "Water at 93 °C" },
+  { value: "0:45", label: "Bloom with 40 ml, then pour slowly" },
+  { value: "3:00", label: "Total brew time" },
+];
