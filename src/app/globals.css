@@ -196,3 +196,135 @@
 [data-anim="none"] .reveal {
   animation: none !important;
 }
+
+/* Homepage story (components/site/story): chapter text fades in and out; each new page colour
+   washes out from the middle; the shop panel slides in. */
+.story-step {
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s ease;
+}
+.story-step[data-active="false"] {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    visibility 0s linear 0.4s;
+}
+/* Tailwind registers --tw-translate-* with a unitless 0, which makes calc(0 + 12px) invalid
+   (the whole translate is dropped). Give the story's own rules a 0px default; a Tailwind
+   translate class on the same element still wins over this layer. */
+@layer components {
+  .story-drift,
+  .story-drift-fact {
+    --tw-translate-x: 0px;
+    --tw-translate-y: 0px;
+  }
+}
+/* Chapter text drifts up as its chapter scrolls by (--td per block and --ft are set by the story).
+   Added to any Tailwind translate on the same element (e.g. md:-translate-y-1/2), never replacing it. */
+.story-drift {
+  translate: var(--tw-translate-x, 0)
+    calc(var(--tw-translate-y, 0px) + (0.5 - var(--td, 0.5)) * 64px);
+}
+.story-drift-fact {
+  translate: var(--tw-translate-x, 0)
+    calc(var(--tw-translate-y, 0px) + (0.5 - var(--ft, 0.5)) * 48px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-drift,
+  .story-drift-fact {
+    translate: var(--tw-translate-x, 0) var(--tw-translate-y, 0);
+  }
+}
+/* The story's huge background name: centred, drifting with the scroll, very faint. */
+.story-giant {
+  translate: -50% calc(-50% + (0.5 - var(--t-facts, 0.5)) * 90px);
+}
+.story-giant[data-active="true"] {
+  opacity: 0.07;
+}
+/* The 3D's loading mark: the bean breathing, and a light running along a hairline. */
+.story-breathe {
+  animation: story-breathe 1.8s ease-in-out infinite;
+}
+@keyframes story-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+.story-loading-line {
+  position: relative;
+}
+.story-loading-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: currentColor;
+  animation: story-loading 1.4s ease-in-out infinite;
+}
+@keyframes story-loading {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-breathe,
+  .story-loading-line::after {
+    animation: none;
+  }
+}
+/* A chosen bag's colour filling the screen as it draws the visitor in (see OPEN_MS). */
+.story-cover {
+  opacity: 0;
+  animation: story-cover 1.7s ease-in forwards;
+}
+@keyframes story-cover {
+  0%,
+  72% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+/* Film grain over the story's colour. */
+.story-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.6 -0.3'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 240px 240px;
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}
+@keyframes story-wash {
+  from {
+    clip-path: circle(0% at 50% 48%);
+  }
+  to {
+    clip-path: circle(75% at 50% 48%);
+  }
+}
+.story-wash-in {
+  animation: story-wash 0.9s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+@keyframes story-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+.story-rise {
+  animation: story-rise 0.5s ease both;
+}

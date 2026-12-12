@@ -41,7 +41,7 @@ export function Checkout({
     return (
       <div className="py-24 text-center">
         <h1 className="text-4xl font-bold tracking-[-0.035em]">Your bag is empty.</h1>
-        <Link href="/#beans" className="text-accent mt-5 inline-block text-[17px] hover:underline">
+        <Link href="/beans" className="text-accent mt-5 inline-block text-[17px] hover:underline">
           Choose your coffee ›
         </Link>
       </div>

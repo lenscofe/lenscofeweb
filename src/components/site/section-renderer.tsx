@@ -4,6 +4,7 @@ import type { LiveSection } from "@/api/types";
 import { BusinessSection } from "./sections/business";
 import { FeaturesSection } from "./sections/features";
 import { HeroSection } from "./sections/hero";
+import { Origin3dSection } from "./sections/origin-3d";
 import { ProductTilesSection } from "./sections/product-tiles";
 import { RoastCompareSection } from "./sections/roast-compare";
 import {
@@ -89,5 +90,7 @@ function SectionBody({
       return <TestimonialsSection content={section.content} />;
     case "stats":
       return <StatsSection content={section.content} />;
+    case "origin_3d":
+      return <Origin3dSection content={section.content} products={products} />;
   }
 }
