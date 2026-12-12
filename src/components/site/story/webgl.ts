@@ -12,8 +12,8 @@ export function webglAvailable() {
 
 /**
  * Finish with a renderer for good: free its GPU objects and give its WebGL context back to the
- * browser (which allows only a few at a time). Each 3D build draws on its own new canvas, so
- * no other renderer ever shares this context.
+ * browser (which allows only a few at a time). The visit's one renderer (shared-3d.ts) is the
+ * only one using its context.
  */
 export function releaseRenderer(renderer: {
   dispose(): void;
@@ -22,13 +22,4 @@ export function releaseRenderer(renderer: {
 }) {
   renderer.dispose();
   if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
-}
-
-/** A new canvas for one 3D build, filling `host`. */
-export function newCanvas(host: HTMLElement): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.setAttribute("aria-hidden", "true");
-  c.className = "absolute inset-0 block h-full w-full";
-  host.appendChild(c);
-  return c;
 }

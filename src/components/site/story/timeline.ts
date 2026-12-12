@@ -89,3 +89,43 @@ export function factLength(tl: Timeline, facts: number): number {
   const c = tl.at("facts");
   return (c.end - c.start) / Math.max(1, facts);
 }
+
+/** Where the brew's three words change (fractions of the brew chapter; the page and the steps). */
+export const BREW_WORDS_AT = [0.3, 0.52] as const;
+
+/**
+ * The story's stops, in screen heights: where one swipe on a phone takes you (see story-stage).
+ * One per moment the story holds still to be read: the ring at the start, the bag stepping out,
+ * each fact (`facts`: the coffee in front's own count), the storm, each of the brew's three
+ * words, and the lineup at the end. Hidden chapters have none.
+ */
+export function storyStops(tl: Timeline, facts: number): number[] {
+  const stops: number[] = [];
+  const mid = (c: Chapter, at = 0.5) => c.start + (c.end - c.start) * at;
+  for (const c of tl.chapters) {
+    if (c.end <= c.start) continue;
+    if (c.name === "ring") stops.push(c.start);
+    else if (c.name === "facts") {
+      const each = factLength(tl, facts);
+      const n = Math.max(1, facts);
+      for (let i = 0; i < n; i++) stops.push(c.start + each * (i + 0.5));
+    } else if (c.name === "brew") {
+      const [a, b] = BREW_WORDS_AT;
+      stops.push(mid(c, a / 2), mid(c, (a + b) / 2), mid(c, (b + 1) / 2));
+    } else if (c.name === "lineup") stops.push(c.end);
+    else stops.push(mid(c));
+  }
+  return stops;
+}
+
+/**
+ * The stop one swipe goes to from scroll position s (`dir` 1 = on, -1 = back), or null past the
+ * first or last (the page scrolls on as usual there). A position between stops goes to the next
+ * one that way.
+ */
+export function nextStop(stops: readonly number[], s: number, dir: 1 | -1): number | null {
+  const near = 0.02;
+  if (dir > 0) return stops.find((t) => t > s + near) ?? null;
+  for (let i = stops.length - 1; i >= 0; i--) if (stops[i] < s - near) return stops[i];
+  return null;
+}

@@ -34,7 +34,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${serif.variable}`}>
+    // (The site layout's first script may mark <html> data-returning before React hydrates.)
+    <html lang="en" className={`${inter.variable} ${serif.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
