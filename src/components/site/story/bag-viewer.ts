@@ -1,9 +1,7 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { BAG_HEIGHT, createBagKit, type BagInfo } from "./bag";
-import { beanGeometry, hash, lerp, paperNormalMap, smooth, stageBeanMaterial } from "./bean";
-import { renderBeanPile } from "./bean-pile";
-import { releaseRenderer } from "./webgl";
+import { BAG_HEIGHT, type BagInfo } from "./bag";
+import type { Shared3D } from "./shared-3d";
+import { beanGeometry, hash, lerp, smooth, stageBeanMaterial } from "./bean";
 
 /*
  * The LENS bags on their own, outside the homepage story: the /beans lineup and each coffee's
@@ -44,22 +42,22 @@ export interface BagViewer {
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 export async function createBagViewer(opts: {
-  canvas: HTMLCanvasElement;
+  /** The visit's shared 3D (renderer, light, every coffee's bags; see shared-3d.ts). */
+  shared: Shared3D;
   bags: BagInfo[];
-  fontFamily: string;
   phone: boolean;
   /** True once this build is no longer wanted: it stops and frees what it made. */
   isStale?: () => boolean;
+  /** How far the build has got, 0…1 (for the loading bean). */
+  onProgress?: (done: number) => void;
 }): Promise<BagViewer> {
-  const { canvas, bags, fontFamily, phone, isStale } = opts;
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-    premultipliedAlpha: true,
-  });
+  const { shared, bags, phone, isStale, onProgress } = opts;
+  const report = (done: number) => onProgress?.(Math.min(1, Math.max(0, done)));
+  // Borrowed for the visit: never disposed here (see shared-3d.ts).
+  const { renderer, env, surfaceNormal, kit } = shared;
+  const canvas = renderer.domElement;
   const disposables: { dispose(): void }[] = [];
-  let kit: ReturnType<typeof createBagKit> | null = null;
+  const madeBags: THREE.Group[] = [];
   const step = async () => {
     await pause();
     if (isStale?.()) {
@@ -68,21 +66,10 @@ export async function createBagViewer(opts: {
     }
   };
   try {
-    renderer.setClearColor(0x000000, 0);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, 1, 1, 10000);
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    const envTarget = pmrem.fromScene(room, 0.04);
-    const env = envTarget.texture;
-    room.dispose();
-    pmrem.dispose();
     scene.environment = env;
     scene.environmentIntensity = 0.45;
-    disposables.push(envTarget);
 
     scene.add(new THREE.HemisphereLight(0xfff4e6, 0x3a2a20, 0.55));
     const key = new THREE.DirectionalLight(0xfff1dc, 2.2);
@@ -91,24 +78,12 @@ export async function createBagViewer(opts: {
     rim.position.set(0.9, 0.4, -0.8);
     scene.add(key, rim);
 
-    const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const surfaceNormal = paperNormalMap();
-    disposables.push(surfaceNormal);
-    const beanPhoto = renderBeanPile(
-      renderer,
-      env,
-      surfaceNormal,
-      phone ? 540 : 900,
-      phone ? 360 : 600,
-    );
-    await step();
-    kit = createBagKit(fontFamily, anisotropy, env, phone ? 0.6 : 1, beanPhoto);
-    for (const info of bags) {
-      await step();
-      kit.prepare(info);
-    }
+    // Already painted by the shared kit: instant.
+    for (const info of bags) kit.prepare(info);
+    report(0.3);
     const groups = bags.map((info) => {
-      const g = kit!.make(info);
+      const g = kit.make(info);
+      madeBags.push(g);
       g.visible = false;
       scene.add(g);
       return g;
@@ -149,7 +124,8 @@ export async function createBagViewer(opts: {
       const r = canvas.getBoundingClientRect();
       width = Math.max(1, r.width);
       height = Math.max(1, r.height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2));
+      // The pixel ratio the device can keep smooth (see Quality in shared-3d.ts).
+      renderer.setPixelRatio(shared.quality.dpr);
       renderer.setSize(width, height, false);
       dist = height / 2 / Math.tan((15 * Math.PI) / 180);
       camera.aspect = width / height;
@@ -161,6 +137,7 @@ export async function createBagViewer(opts: {
     resize();
     await step();
     await renderer.compileAsync(scene, camera);
+    report(0.88);
     // Every texture to the GPU now, not when its side first turns into view.
     const seen = new Set<THREE.Texture>();
     scene.traverse((o) => {
@@ -173,13 +150,20 @@ export async function createBagViewer(opts: {
     let uploaded = 0;
     for (const t of seen) {
       renderer.initTexture(t);
-      if (++uploaded % 6 === 0) await step();
+      if (++uploaded % 6 === 0) {
+        report(0.88 + (0.12 * uploaded) / seen.size);
+        await step();
+      }
     }
+    report(1);
 
     function render(frame: ViewerFrame) {
       const now = performance.now();
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const raw = (now - last) / 1000;
+      const dt = Math.min(0.05, raw);
       last = now;
+      // Too slow for this device: draw at a lower resolution (see Quality in shared-3d.ts).
+      if (shared.quality.frame(raw)) resize();
       time += dt;
       const kp = 1 - Math.exp(-dt * 7);
       ptr.x += (frame.pointer.x - ptr.x) * kp;
@@ -188,7 +172,7 @@ export async function createBagViewer(opts: {
       const px = ptr.x * ptr.on;
       const py = ptr.y * ptr.on;
       key.position.set(-0.6 + px * 0.75, 0.8 - py * 0.45, 1);
-      kit!.light(key.position);
+      kit.light(key.position);
 
       for (const j of jumpers) j.count = 0;
       groups.forEach((g, i) => {
@@ -200,7 +184,7 @@ export async function createBagViewer(opts: {
         g.rotation.set(p.rx, p.ry, p.rz);
         g.scale.setScalar((p.size * (dist - p.z)) / dist / BAG_HEIGHT);
         const t = frame.open[i] ?? 0;
-        kit!.open(g, t);
+        kit.open(g, t);
         // Beans jump from the mouth while it opens, arc up and fall away (none once it is open).
         if (t > 0.35 && t < 0.999) {
           g.updateMatrixWorld(true);
@@ -240,15 +224,14 @@ export async function createBagViewer(opts: {
         return height;
       },
       dispose() {
-        kit?.dispose();
+        // Only what this view made; the renderer, light and bags' materials are the visit's.
+        for (const g of madeBags) kit.unmake(g);
         for (const d of disposables) d.dispose();
-        releaseRenderer(renderer);
       },
     };
   } catch (error) {
-    kit?.dispose();
+    for (const g of madeBags) kit.unmake(g);
     for (const d of disposables) d.dispose();
-    releaseRenderer(renderer);
     throw error;
   }
 }

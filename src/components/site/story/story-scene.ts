@@ -1,11 +1,9 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import {
   beanGeometry,
   clamp01,
   hash,
   lerp,
-  paperNormalMap,
   ROAST_STAGES,
   smooth,
   STAGE_OF,
@@ -30,12 +28,11 @@ import {
   JEBENA_ROUGHNESS,
   jebenaModel,
 } from "./brew";
-import { BAG_HEIGHT, BAG_WIDTH, createBagKit, markGeometry, type BagFact } from "./bag";
+import { BAG_HEIGHT, BAG_WIDTH, markGeometry, type BagFact } from "./bag";
+import type { Shared3D } from "./shared-3d";
 import { lineupLayout, type LineupLayout } from "./layout";
 import { wetPotMaps } from "./surface";
 import { createTypeRing, ribbonGeometry } from "./type-ring";
-import { renderBeanPile } from "./bean-pile";
-import { releaseRenderer } from "./webgl";
 import { chapterAt, progress, timeline, type ChapterName, type Timeline } from "./timeline";
 
 /**
@@ -92,16 +89,21 @@ export interface StoryScene {
    */
   focus: { x: number; y: number };
   resize(): void;
+  /** Coming back after being parked (see parkScene): the next frame starts where the page is. */
+  resume(): void;
   dispose(): void;
 }
 
 export interface StorySceneOptions {
-  canvas: HTMLCanvasElement;
+  /** The visit's shared 3D (renderer, light, every coffee's bags; see shared-3d.ts). */
+  shared: Shared3D;
   coffees: StoryCoffee[];
   fontFamily: string;
   phone: boolean;
   /** True once this build is no longer wanted (closed, or the context was lost): it stops. */
   isStale?: () => boolean;
+  /** How far the build has got, 0…1 (for the loading screen). */
+  onProgress?: (done: number) => void;
   /** Chapters staff switched off in the admin (skipped: no scrolling, nothing drawn). */
   hidden?: readonly ChapterName[];
 }
@@ -148,28 +150,21 @@ const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
  * textures in one go would freeze the page for most of a second, more on a phone).
  */
 export async function createStoryScene(options: StorySceneOptions): Promise<StoryScene> {
-  const renderer = new THREE.WebGLRenderer({
-    canvas: options.canvas,
-    antialias: true,
-    alpha: true,
-    premultipliedAlpha: true,
-  });
-  try {
-    return await build(renderer, options);
-  } catch (error) {
-    releaseRenderer(renderer);
-    throw error;
-  }
+  return build(options);
 }
 
-async function build(
-  renderer: THREE.WebGLRenderer,
-  { canvas, coffees, fontFamily, phone, isStale, hidden = [] }: StorySceneOptions,
-): Promise<StoryScene> {
-  renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+async function build({
+  shared,
+  coffees,
+  fontFamily,
+  phone,
+  isStale,
+  hidden = [],
+  onProgress,
+}: StorySceneOptions): Promise<StoryScene> {
+  // Borrowed for the visit: the story never disposes these (see shared-3d.ts).
+  const { renderer, env, surfaceNormal, anisotropy, kit } = shared;
+  const canvas = renderer.domElement;
 
   const n = coffees.length;
   const facts = Math.max(0, ...coffees.map((c) => c.facts.length));
@@ -185,13 +180,6 @@ async function build(
   let sz!: ReturnType<typeof sizesFor>;
   let line: LineupLayout | null = null;
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  // Keep the whole render target: disposing only its texture would leave its framebuffer.
-  const envTarget = pmrem.fromScene(room, 0.04);
-  const env = envTarget.texture;
-  room.dispose();
-  pmrem.dispose();
   scene.environment = env;
   scene.environmentIntensity = 0.45;
 
@@ -203,32 +191,22 @@ async function build(
   rim.position.set(0.9, 0.4, -0.8);
   scene.add(rim);
 
-  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  const surfaceNormal = paperNormalMap();
-  let madeKit: ReturnType<typeof createBagKit> | null = null;
-  const disposables: { dispose(): void }[] = [envTarget, surfaceNormal];
+  const disposables: { dispose(): void }[] = [];
+  /** Bags made for this story (freed with it; their materials belong to the shared kit). */
+  const madeBags: THREE.Group[] = [];
   /** Pause between steps; stop (freeing what was made so far) if the build is no longer wanted. */
   const step = async () => {
     await pause();
     if (isStale?.()) {
-      madeKit?.dispose();
+      for (const g of madeBags) kit.unmake(g);
       for (const d of disposables) d.dispose();
       throw new Error("Story build no longer wanted");
     }
   };
 
   /* ── Bags ── */
-  // A photo of roasted beans for the window on every bag's front, rendered with our own beans.
-  const beanPhoto = renderBeanPile(
-    renderer,
-    env,
-    surfaceNormal,
-    phone ? 540 : 900,
-    phone ? 360 : 600,
-  );
-  await step();
-  const kit = createBagKit(fontFamily, anisotropy, env, phone ? 0.6 : 1, beanPhoto);
-  madeKit = kit;
+  const report = (done: number) => onProgress?.(Math.min(1, Math.max(0, done)));
+  report(0.05);
   const bagInfo = coffees.map((c) => ({
     name: c.name,
     roastLabel: c.roastLabel,
@@ -239,20 +217,23 @@ async function build(
     brewMethods: c.brewMethods,
     netWeight: c.netWeight,
   }));
-  // Each coffee's bag textures are the slow part: one coffee per step.
+  // The bags are already painted (by the shared kit); prepare is instant for those.
+  let prepared = 0;
   for (const info of bagInfo) {
-    await step();
     kit.prepare(info);
+    report(0.05 + (0.15 * ++prepared) / Math.max(1, bagInfo.length));
   }
   await step();
   const M = ringSize(n, phone);
   const ringBags = Array.from({ length: M }, (_, j) => {
     const g = kit.make(bagInfo[j % n]);
+    madeBags.push(g);
     scene.add(g);
     return g;
   });
   const lineBags = bagInfo.map((info) => {
     const g = kit.make(info);
+    madeBags.push(g);
     g.visible = false;
     scene.add(g);
     return g;
@@ -277,7 +258,9 @@ async function build(
   disposables.push(goldBeanGeo, goldBeanMat);
 
   /* ── Floating beans: every roast, from raw green to oily black, one mesh per roast ── */
-  const PER_KIND = phone ? 22 : 44;
+  const lite = shared.quality.lite;
+  // Pieces in flight: fewer on phones, fewer still on weak devices.
+  const PER_KIND = lite ? 12 : phone ? 22 : 44;
   const floatBean = beanGeometry(phone ? 20 : 28, phone ? 14 : 20);
   disposables.push(floatBean);
   const kinds = new Map<
@@ -302,7 +285,7 @@ async function build(
   const coffeeKinds = coffees.map((c) => [stageKinds[STAGE_OF[c.roast]], ...stageKinds]);
 
   /* ── Grounds, jebena, cini, stream, drops, steam (the brew) ── */
-  const GROUND_POOL = phone ? 160 : 380;
+  const GROUND_POOL = lite ? 90 : phone ? 160 : 380;
   const grounds = new THREE.InstancedMesh(groundGeometry(), groundMaterial(), GROUND_POOL);
   grounds.frustumCulled = false;
   grounds.count = 0;
@@ -314,6 +297,7 @@ async function build(
 
   const jebenaShape = jebenaModel(phone ? 48 : 72);
   await step();
+  report(0.66);
   // Beads of water on the clay. Round the pot is about 1.7 times its height.
   const wetMaps = wetPotMaps(
     7,
@@ -464,6 +448,7 @@ async function build(
 
   /* ── Rings of type round the bag (storm) ── */
   await step();
+  report(0.72);
   const ring3d = createTypeRing({ text: "Coffee Arabica", font: fontFamily, envMap: env, phone });
   const ribbonTex = typeTexture(
     (coffees[0]?.facts.map((f) => f.value).join("  ·  ") || "LENS").toUpperCase(),
@@ -952,7 +937,7 @@ async function build(
     // Dust: from where the beans burst, swirling down a funnel into the mouth.
     mouth.copy(jebenaShape.mouth).applyMatrix4(jebenaMesh.matrixWorld);
     const sJ = jebena.scale.x;
-    const DUST = phone ? 110 : 260;
+    const DUST = lite ? 60 : phone ? 110 : 260;
     for (let i = 0; i < DUST && groundUsed < GROUND_POOL; i++) {
       const k = 5000 + i;
       const start = 0.04 + hash(k * 0.53) * 0.2;
@@ -1219,8 +1204,11 @@ async function build(
 
   function render(frame: StoryFrame): number {
     const now = performance.now();
-    const dt = started ? Math.min(0.05, (now - last) / 1000) : 0;
+    const raw = started ? (now - last) / 1000 : 0;
+    const dt = Math.min(0.05, raw);
     last = now;
+    // Too slow for this device: draw at a lower resolution (see Quality in shared-3d.ts).
+    if (shared.quality.frame(raw)) resize();
     time += dt;
     lightPage = frame.lightPage;
     if (!started) {
@@ -1367,7 +1355,8 @@ async function build(
     const r = canvas.getBoundingClientRect();
     width = Math.max(1, r.width);
     height = Math.max(1, r.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2));
+    // The pixel ratio the device can keep smooth (see Quality in shared-3d.ts).
+    renderer.setPixelRatio(shared.quality.dpr);
     renderer.setSize(width, height, false);
     dist = height / 2 / Math.tan((15 * Math.PI) / 180);
     camera.aspect = width / height;
@@ -1383,25 +1372,30 @@ async function build(
   // Compile every material now, so the first frame of each chapter doesn't stall (in the
   // background where the browser can).
   await step();
+  report(0.78);
   await renderer.compileAsync(scene, camera);
+  report(0.88);
   // Send every texture to the GPU now, a few at a time, rather than the first time its side of
   // a bag turns into view (that upload stalled a frame mid-scroll).
-  await uploadTextures(renderer, scene, step);
+  await uploadTextures(renderer, scene, step, (f) => report(0.88 + f * 0.1));
   // Draw everything once while the canvas is still hidden, so each shape is on the GPU before
   // its chapter first shows it (a first draw stalled a frame, e.g. as the brew began).
   warmUp(renderer, scene, camera);
+  report(1);
 
   return {
     render,
     resize,
     focus,
+    resume() {
+      started = false;
+    },
     dispose() {
-      kit.dispose();
+      // Only what this story made: the renderer, light and bags' materials are the visit's.
+      for (const g of madeBags) kit.unmake(g);
       for (const d of disposables) d.dispose();
       grounds.dispose();
       drops.dispose();
-      // Its canvas is its own: give the context back rather than leave it for another renderer.
-      releaseRenderer(renderer);
     },
   };
 }
@@ -1562,6 +1556,7 @@ async function uploadTextures(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
   step: () => Promise<void>,
+  progress?: (done: number) => void,
 ) {
   const seen = new Set<THREE.Texture>();
   scene.traverse((o) => {
@@ -1579,7 +1574,10 @@ async function uploadTextures(
   let n = 0;
   for (const t of seen) {
     renderer.initTexture(t);
-    if (++n % 6 === 0) await step();
+    if (++n % 6 === 0) {
+      progress?.(n / seen.size);
+      await step();
+    }
   }
 }
 

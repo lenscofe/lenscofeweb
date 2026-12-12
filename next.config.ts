@@ -16,6 +16,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  env: {
+    // Names this build's painted 3D pictures, kept in visitors' browsers (see
+    // components/site/story/art-cache.ts): a new build paints them afresh.
+    NEXT_PUBLIC_ART_VERSION: process.env.NEXT_PUBLIC_ART_VERSION || String(Date.now()),
+  },
   // Self-contained server bundle for Docker / AletCloud app hosting.
   // The Docker image runs the standalone server (NEXT_OUTPUT=standalone is set in the Dockerfile).
   // Buildpack hosts such as AletCloud run `next start`, which needs the regular build output.

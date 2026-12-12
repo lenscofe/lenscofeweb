@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cachedCanvas } from "./art-cache";
 
 /*
  * The roasted coffee bean, used by the homepage story's 3D scene, with the small maths helpers
@@ -138,9 +139,21 @@ function beanCanvas(w: number, h: number) {
   return { c, ctx: c.getContext("2d")! };
 }
 
+let paper: HTMLCanvasElement | null = null;
+
 /** A soft paper-wrinkle normal map, drawn once. */
 export function paperNormalMap(): THREE.CanvasTexture {
   const size = 512;
+  // Painted once per visit (both the shared engine and the bag kit use it), and kept between
+  // visits (see art-cache).
+  paper ??= cachedCanvas(JSON.stringify(["paper", size]), size, size, () => paintPaper(size));
+  const hc = paper;
+  const t = new THREE.CanvasTexture(hc);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+function paintPaper(size: number): HTMLCanvasElement {
   const { c: hc, ctx: h } = beanCanvas(size, size);
   h.fillStyle = "#808080";
   h.fillRect(0, 0, size, size);
@@ -180,7 +193,5 @@ export function paperNormalMap(): THREE.CanvasTexture {
     }
   }
   h.putImageData(out, 0, 0);
-  const t = new THREE.CanvasTexture(hc);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
+  return hc;
 }

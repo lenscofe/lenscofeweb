@@ -247,44 +247,61 @@
 .story-giant[data-active="true"] {
   opacity: 0.07;
 }
-/* The 3D's loading mark: the bean breathing, and a light running along a hairline. */
-.story-breathe {
-  animation: story-breathe 1.8s ease-in-out infinite;
+/* The loading bean: its outline draws itself, coffee rises inside it with a moving surface. */
+.story-outline {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: story-outline 1.2s ease-out forwards;
 }
-@keyframes story-breathe {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.94);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(1);
-  }
+.story-outline-late {
+  animation-delay: 0.35s;
 }
-.story-loading-line {
-  position: relative;
-}
-.story-loading-line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 40%;
-  background: currentColor;
-  animation: story-loading 1.4s ease-in-out infinite;
-}
-@keyframes story-loading {
-  from {
-    translate: -100% 0;
-  }
+@keyframes story-outline {
   to {
-    translate: 250% 0;
+    stroke-dashoffset: 0;
   }
+}
+.story-fill {
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.story-wave {
+  animation: story-wave 2.4s linear infinite;
+}
+@keyframes story-wave {
+  to {
+    transform: translateX(-16px);
+  }
+}
+/* The first visit's loading screen closes into the bean like an iris. */
+.story-screen {
+  clip-path: circle(150% at 50% 42%);
+  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.3, 1);
+  /* If scripts never run, it goes by itself (it is otherwise gone long before this). */
+  animation: story-screen-fallback 0s linear 25s forwards;
+}
+@keyframes story-screen-fallback {
+  to {
+    visibility: hidden;
+  }
+}
+/* A returning visitor's browser keeps the 3D pictures: no loading screen (see app-loader.tsx). */
+html[data-returning] .story-screen {
+  display: none;
+}
+.story-screen[data-leaving="true"] {
+  clip-path: circle(0% at 50% 42%);
+}
+.story-screen-inner {
+  transition: transform 0.9s cubic-bezier(0.7, 0, 0.3, 1);
+}
+.story-screen[data-leaving="true"] .story-screen-inner {
+  transform: scale(1.25);
 }
 @media (prefers-reduced-motion: reduce) {
-  .story-breathe,
-  .story-loading-line::after {
+  .story-outline,
+  .story-wave {
     animation: none;
+    stroke-dashoffset: 0;
   }
 }
 /* A chosen bag's colour filling the screen as it draws the visitor in (see OPEN_MS). */

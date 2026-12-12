@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { bagPrint, luminance, mixHex, washFor } from "./palette";
 import { brewIcon, processIcon, smallestBag } from "./print-art";
 import { lineupLayout } from "./layout";
-import { chapterAt, factAt, factLength, progress, timeline } from "./timeline";
+import {
+  BREW_WORDS_AT,
+  chapterAt,
+  factAt,
+  factLength,
+  nextStop,
+  progress,
+  storyStops,
+  timeline,
+} from "./timeline";
 
 describe("story palette", () => {
   it("gives a light bag a pale wash with dark text, and a dark bag a deep wash with light text", () => {
@@ -145,11 +154,47 @@ describe("lineupLayout", () => {
         expect(l.slots).toHaveLength(n);
         for (const e of extent(l, h)) {
           expect(e.top).toBeGreaterThanOrEqual(phone ? 200 - 0.5 : 150);
-          expect(e.bottom).toBeLessThanOrEqual(h - (phone ? 90 : 40) + 0.5);
+          expect(e.bottom).toBeLessThanOrEqual(h - (phone ? 44 : 40) + 0.5);
         }
         // A bag (about 0.65 as wide as it is tall) fits its column, so neighbours never touch.
         expect(l.size * 0.65).toBeLessThan(l.colW);
       }
     }
+  });
+});
+
+describe("story stops (one swipe each on phones)", () => {
+  it("has the ring, step, each fact, storm, three brew words and the lineup, in order", () => {
+    const tl = timeline(4);
+    const stops = storyStops(tl, 4);
+    expect(stops).toHaveLength(1 + 1 + 4 + 1 + 3 + 1);
+    expect(stops[0]).toBe(0);
+    expect(stops[stops.length - 1]).toBe(tl.total);
+    for (let i = 1; i < stops.length; i++) expect(stops[i]).toBeGreaterThan(stops[i - 1]);
+    // Each fact's stop shows that fact; each brew stop shows its own word.
+    for (let i = 0; i < 4; i++) expect(factAt(tl, stops[2 + i], 4)).toBe(i);
+    const brew = tl.at("brew");
+    const words = stops.slice(7, 10).map((s) => {
+      const p = progress(brew, s);
+      return p < BREW_WORDS_AT[0] ? 0 : p < BREW_WORDS_AT[1] ? 1 : 2;
+    });
+    expect(words).toEqual([0, 1, 2]);
+  });
+
+  it("skips hidden chapters", () => {
+    const tl = timeline(4, ["facts", "brew"]);
+    expect(storyStops(tl, 4)).toHaveLength(4);
+  });
+
+  it("goes one stop each way, and lets the page scroll past the ends", () => {
+    const stops = [0, 1, 2.5];
+    expect(nextStop(stops, 0, 1)).toBe(1);
+    expect(nextStop(stops, 1, -1)).toBe(0);
+    expect(nextStop(stops, 1.4, 1)).toBe(2.5);
+    expect(nextStop(stops, 1.4, -1)).toBe(1);
+    expect(nextStop(stops, -0.5, 1)).toBe(0);
+    expect(nextStop(stops, 0, -1)).toBeNull();
+    expect(nextStop(stops, 2.5, 1)).toBeNull();
+    expect(nextStop(stops, 3.2, -1)).toBe(2.5);
   });
 });

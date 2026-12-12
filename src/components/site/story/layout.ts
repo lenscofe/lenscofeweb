@@ -29,7 +29,8 @@ export function lineupLayout(
   const colW = content / Math.max(1, cols);
   // The heading and roast filters take the top of the screen; the bags use the band below.
   const head = phone ? 200 : 80 + Math.min(72, height * 0.075, width * 0.05) + 84;
-  const foot = phone ? 90 : 40;
+  // (On phones: room for the home bar, no more.)
+  const foot = phone ? 44 : 40;
   const band = Math.max(0, height - head - foot);
   // A bag with its label is 1.1 bag heights plus the label: every row must fit in the band.
   const fit = (band - rows * (LABEL + GAP)) / (rows * 1.1);
