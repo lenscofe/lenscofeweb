@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { beanGeometry, clamp01, hash, paperNormalMap, smooth, stageBeanMaterial } from "./bean";
+import { cachedCanvas, keepArt, takeArt } from "./art-cache";
 import { bagPrint, type BagPrint } from "./palette";
 import {
   beanWindow,
@@ -240,10 +241,18 @@ function printedFace(
   wet: { drops: Drop[]; aspect: number },
   /** Canvas size, 1 = full; painted at that size directly (phones use less memory). */
   scale: number,
+  /** Everything this face is painted from (its pictures are kept between visits; see art-cache). */
+  key: string,
 ) {
   // The painters work in full-size units (w × h); the canvases are `scale` times that.
   const cw = Math.max(1, Math.round(w * scale));
   const ch = Math.max(1, Math.round(h * scale));
+  const sw = Math.max(1, Math.round(cw / 2));
+  const sh = Math.max(1, Math.round(ch / 2));
+  // Painted on an earlier visit: read back.
+  const keptColor = takeArt(`${key}|color`, cw, ch);
+  const keptSurface = takeArt(`${key}|surface`, sw, sh);
+  if (keptColor && keptSurface) return { color: keptColor, surface: keptSurface };
   const { c: color, ctx: c } = canvas2d(cw, ch);
   c.fillStyle = print.body;
   c.fillRect(0, 0, cw, ch);
@@ -257,8 +266,6 @@ function printedFace(
   c.restore();
   applyPaper(c, 0.08, 1.4 * scale);
   paintDropsColor(c, wet.drops, wet.aspect);
-  const sw = Math.max(1, Math.round(cw / 2));
-  const sh = Math.max(1, Math.round(ch / 2));
   const { c: surface, ctx: m } = canvas2d(sw, sh);
   const matte = `rgb(0,${ROUGH_MATTE},0)`;
   m.fillStyle = matte;
@@ -274,6 +281,8 @@ function printedFace(
   mark(m, print.foil ? `rgb(0,${ROUGH_FOIL},255)` : `rgb(0,${ROUGH_INK},0)`, matte, true);
   m.restore();
   paintDropsSurface(m, wet.drops, wet.aspect);
+  keepArt(`${key}|color`, color);
+  keepArt(`${key}|surface`, surface);
   return { color, surface };
 }
 
@@ -317,19 +326,24 @@ function filmSet(variant: number, scale: number, anisotropy: number): FilmSet {
   const make = (seed: number, aspect: number, w: number, kind: "panel" | "gusset"): Film => {
     // The bigger drops on the front and back are loose: they run down as the story scrolls.
     const drops = condensation(seed, aspect, 1, [[0.975, 1]], kind === "panel" ? 0.011 : Infinity);
-    const c = filmNormal({
-      w: Math.round(w * scale),
-      h: Math.round(640 * BODY_H * scale),
-      seed,
-      aspect,
-      creases: kind,
-      zip: kind === "panel" ? ZIP_V : undefined,
-      bottomSeam: kind === "panel",
-      edgeSeams: kind === "panel",
-      wave: 0.8,
-      paper: false,
-      drops,
-    });
+    const fw = Math.round(w * scale);
+    const fh = Math.round(640 * BODY_H * scale);
+    const key = JSON.stringify(["film", seed, aspect, fw, fh, kind]);
+    const c = cachedCanvas(key, fw, fh, () =>
+      filmNormal({
+        w: fw,
+        h: fh,
+        seed,
+        aspect,
+        creases: kind,
+        zip: kind === "panel" ? ZIP_V : undefined,
+        bottomSeam: kind === "panel",
+        edgeSeams: kind === "panel",
+        wave: 0.8,
+        paper: false,
+        drops,
+      }),
+    );
     const normal = releaseAfterUpload(new THREE.CanvasTexture(c));
     normal.anisotropy = anisotropy;
     return { drops, aspect, normal };
@@ -353,6 +367,8 @@ function bagTextures(
   scale: number,
   films: FilmSet,
   beans: HTMLCanvasElement | null,
+  /** Everything else this bag's pictures are painted from (see art-cache). */
+  artKey: string,
 ) {
   const W = 1200;
   const H = Math.round(W * BODY_H); // the front panel's proportions
@@ -426,10 +442,11 @@ function bagTextures(
     },
     films.front,
     scale,
+    `${artKey}|front`,
   );
 
   // A side: the logo high up, a coffee branch climbing the rest (mirrored on the other side).
-  const side = (mirror: boolean, film: Film) =>
+  const side = (mirror: boolean, film: Film, name: string) =>
     printedFace(
       SW,
       H,
@@ -452,9 +469,10 @@ function bagTextures(
       },
       film,
       scale,
+      `${artKey}|${name}`,
     );
-  const right = side(false, films.right);
-  const left = side(true, films.left);
+  const right = side(false, films.right, "right");
+  const left = side(true, films.left, "left");
 
   // Back: the logo; the facts set large (the story reads them up close); then what the image's
   // back carries, kept to what is true for this coffee.
@@ -529,6 +547,7 @@ function bagTextures(
     },
     films.back,
     scale,
+    `${artKey}|back`,
   );
   /** Icons in a row, each with its label under it. */
   function row(
@@ -861,6 +880,10 @@ export interface BagKit {
   run(bag: THREE.Group, t: number): void;
   /** Where the key light comes from (a direction), for the drops' highlights. */
   light(dir: THREE.Vector3): void;
+  /** Free one bag's own pieces (its drops and bean heap); its shared materials stay. */
+  unmake(bag: THREE.Group): void;
+  /** Send every prepared coffee's textures to the GPU now (not when a bag first shows). */
+  warm(renderer: THREE.WebGLRenderer): void;
   dispose(): void;
 }
 
@@ -881,6 +904,12 @@ export function createBagKit(
   const dotGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.016, 16);
   const paper = paperNormalMap();
   paper.repeat.set(2, 3);
+  // Whether the print's typeface had loaded (a picture painted in a stand-in face isn't kept as
+  // the real one).
+  const fontReady =
+    typeof document !== "undefined" && document.fonts
+      ? document.fonts.check(`800 188px ${font}`) && document.fonts.check(`600 100px ${font}`)
+      : false;
   const seal = sealTexture();
   const valveFace = valveTexture();
   // The two sets of film and drops, made when a bag first needs them.
@@ -916,7 +945,8 @@ export function createBagKit(
   const heapMat = stageBeanMaterial(3, paper);
   heapMat.envMap = envMap;
   heapMat.envMapIntensity = 0.55;
-  const HEAP = textureScale < 1 ? 130 : 240;
+  // Fewer beans in the heap on phones, fewer still on weak devices.
+  const HEAP = textureScale < 0.5 ? 70 : textureScale < 1 ? 130 : 240;
   const heapMatrices = (() => {
     const list: THREE.Matrix4[] = [];
     const halfW = (BAG_W / 2) * 0.88;
@@ -946,7 +976,6 @@ export function createBagKit(
       mesh.setColorAt(i, shade.setScalar(0.75 + hash(i * 5.3) * 0.5));
     });
     mesh.frustumCulled = false;
-    disposables.push(mesh);
     return mesh;
   }
   const liner = new THREE.MeshPhysicalMaterial({
@@ -987,7 +1016,16 @@ export function createBagKit(
     // Coffees alternate between the two sets of drops.
     const variant = looks.size % 2;
     const film = filmFor(variant);
-    const t = bagTextures(info, print, font, anisotropy, textureScale, film, beans);
+    const artKey = JSON.stringify([
+      "bag",
+      info,
+      font,
+      fontReady,
+      textureScale,
+      variant,
+      beans ? [beans.width, beans.height] : null,
+    ]);
+    const t = bagTextures(info, print, font, anisotropy, textureScale, film, beans, artKey);
     const body = new THREE.Color(print.body);
     // Soft-touch film: a faint sheen in the bag's own colour, and only soft reflections, so the
     // colour stays rich instead of going grey.
@@ -1114,10 +1152,8 @@ export function createBagKit(
       };
       const list = loose[variant] ?? [];
       if (list.length > 0) {
-        // Each drop and its trail: two instances.
+        // Each drop and its trail. Its instance buffer is the bag's own (freed by unmake).
         const drops = new THREE.InstancedMesh(dome, water, list.length * DROP_INSTANCES);
-        // Its instance buffer is its own: freed with the kit.
-        disposables.push(drops);
         drops.renderOrder = 2;
         drops.frustumCulled = false;
         placeDrops(drops, list, 0);
@@ -1169,6 +1205,20 @@ export function createBagKit(
       if (!d || Math.abs(d.t - t) < 1e-4) return;
       d.t = t;
       placeDrops(d.mesh, d.list, t);
+    },
+    unmake(bag) {
+      (bag.userData.drops as { mesh: THREE.InstancedMesh } | undefined)?.mesh.dispose();
+      (bag.userData.open as { heap: THREE.InstancedMesh | null } | undefined)?.heap?.dispose();
+      bag.removeFromParent();
+    },
+    warm(renderer) {
+      const seen = new Set<THREE.Texture>();
+      for (const { mats } of looks.values()) {
+        for (const m of mats) {
+          for (const v of Object.values(m)) if (v instanceof THREE.Texture) seen.add(v);
+        }
+      }
+      for (const t of seen) renderer.initTexture(t);
     },
     dispose() {
       for (const d of disposables) d.dispose();

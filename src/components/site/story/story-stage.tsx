@@ -14,15 +14,25 @@ import {
 import type { CatalogProduct } from "@/api/types";
 import { formatEtb } from "@/lib/money";
 import { Wordmark } from "@/components/brand/glyph";
+import { bagInfoFor } from "./coffee-data";
+import { trackPage3D } from "./page-ready";
 import { StoryLoader } from "./story-loader";
 import { useMedia, useWebgl, washStyle } from "./hooks";
-import { newCanvas } from "./webgl";
 import type { BagFact } from "./bag";
 import { lineupLayout } from "./layout";
 import { smallestBag } from "./print-art";
 import { CEREMONY_WASH, MIST_WASH, bagPrint, washFor, type Wash } from "./palette";
 import type { StoryScene } from "./story-scene";
-import { chapterAt, factAt, progress, timeline, type ChapterName } from "./timeline";
+import {
+  BREW_WORDS_AT,
+  chapterAt,
+  factAt,
+  nextStop,
+  progress,
+  storyStops,
+  timeline,
+  type ChapterName,
+} from "./timeline";
 
 export interface StoryStageCoffee {
   slug: string;
@@ -109,7 +119,7 @@ export function StoryStage({
   );
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  /** Holds the 3D canvas: each build makes its own (see newCanvas). */
+  /** Where the visit's shared 3D canvas is put while this page shows (see shared-3d.ts). */
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
@@ -120,6 +130,8 @@ export function StoryStage({
   const [failed, setFailed] = useState(false);
   const still = reduced || !gl || failed;
   const [ready, setReady] = useState(false);
+  /** How far the 3D has got (download, then the build), 0…1. */
+  const [loadProgress, setLoadProgress] = useState(0);
   const [ring, setRing] = useState(0);
   const [chapter, setChapter] = useState<ChapterName>("ring");
   const [fact, setFact] = useState(-1);
@@ -211,8 +223,6 @@ export function StoryStage({
     const isPhone = phone;
 
     let scene: StoryScene | null = null;
-    /** The canvas the current scene draws on (each build gets a new one, never shared). */
-    let sceneCanvas: HTMLCanvasElement | null = null;
     let disposed = false;
     const liveNow = live.current;
     let onScreen = false;
@@ -276,7 +286,7 @@ export function StoryStage({
       // The brew's words follow the 3D (the eased scroll it drew), not the raw scroll.
       const bc = tl.at("brew");
       const bp = progress(bc, eased);
-      const brew = bp < 0.3 ? 0 : bp < 0.52 ? 1 : 2;
+      const brew = bp < BREW_WORDS_AT[0] ? 0 : bp < BREW_WORDS_AT[1] ? 1 : 2;
       if (brew !== lastBrewStep) {
         lastBrewStep = brew;
         setBrewStep(brew);
@@ -313,102 +323,137 @@ export function StoryStage({
       scene?.resize();
     };
 
-    // The browser took the context away (a GPU reset, or too many pages with 3D): drop that
-    // canvas and build again on a fresh one.
+    // The visit's shared 3D (one renderer for every page; see shared-3d.ts), once loaded.
+    let shared: import("./shared-3d").Shared3D | null = null;
+    let sharedApi: typeof import("./shared-3d") | null = null;
+    /** What the scene is built from (a parked scene built from the same is taken back). */
+    let sceneKey = "";
+    let losses = 0;
+    // The browser took the WebGL context away (a GPU reset): the shared 3D is rebuilt and the
+    // story with it, at most twice, then the still page.
     function onLost(e: Event) {
       e.preventDefault();
-      // Only the canvas on screen matters (a build's own canvas is let go when it ends).
-      if (e.target !== sceneCanvas) return;
       attempt++;
-      teardown();
+      const lostEngine = shared;
+      teardown(false);
+      if (lostEngine) sharedApi?.resetShared(lostEngine);
       setReady(false);
-      if (!disposed) void load();
+      if (disposed) return;
+      if (++losses <= 2) void load();
+      else setFailed(true);
     }
 
-    // Each build gets a number; losing the WebGL context, or a newer build, makes an older one
-    // stale (it is thrown away when it finishes, and its failure doesn't count).
+    // Each build gets a number; a newer build, or the page closing, makes an older one stale (it
+    // is thrown away when it finishes, and its failure doesn't count).
     let attempt = 0;
-    let buildLosses = 0;
+    /** Builds still counted as getting ready (released when the page closes). */
+    const untrack: (() => void)[] = [];
     const load = async () => {
       const mine = ++attempt;
       const stale = () => disposed || mine !== attempt;
-      // A new canvas for this build: never two renderers on one WebGL context.
-      const canvas = newCanvas(host);
-      // Lost while this build is still under way (and not given back): try again on a fresh
-      // canvas, at most twice, then the still page.
-      const onBuildLost = (e: Event) => {
-        e.preventDefault();
-        if (stale() || sceneCanvas === canvas) return;
-        attempt++;
-        drop();
-        if (++buildLosses <= 2) void load();
-        else setFailed(true);
+      // The first visit's loading screen waits for this (see app-loader.tsx).
+      const settled = trackPage3D();
+      untrack.push(settled);
+      // Progress for the loading screen: the download, the shared 3D, then the story itself.
+      setLoadProgress(0);
+      const report = (p: number) => {
+        if (stale()) return;
+        setLoadProgress((prev) =>
+          p >= 1 || Math.abs(p - prev) >= 0.01 ? Math.max(prev, p) : prev,
+        );
       };
-      const drop = () => {
-        canvas.removeEventListener("webglcontextlost", onLost);
-        canvas.removeEventListener("webglcontextlost", onBuildLost);
-        canvas.remove();
-      };
-      canvas.addEventListener("webglcontextlost", onLost);
-      canvas.addEventListener("webglcontextlost", onBuildLost);
       try {
+        report(0.02);
         const fontFamily = getComputedStyle(document.body).fontFamily;
         await Promise.all([
           document.fonts.ready,
           document.fonts.load(`800 188px ${fontFamily}`).catch(() => []),
           document.fonts.load(`900 200px ${fontFamily}`).catch(() => []),
         ]);
-        const { createStoryScene } = await import("./story-scene");
-        if (stale()) {
-          drop();
+        report(0.06);
+        const [{ createStoryScene }, api] = await Promise.all([
+          import("./story-scene"),
+          import("./shared-3d"),
+        ]);
+        sharedApi = api;
+        report(0.15);
+        if (stale()) return;
+        const got = await api.getShared3D({
+          bags: coffees.map(bagInfoFor),
+          fontFamily,
+          phone: isPhone,
+          onProgress: (p) => report(0.15 + p * 0.6),
+        });
+        if (stale()) return;
+        const canvas = api.attachCanvas(got, host);
+        canvas.addEventListener("webglcontextlost", onLost);
+        shared = got;
+        const sceneCoffees = coffees.map((c) => ({
+          name: c.name,
+          roast: c.roast,
+          roastLabel: c.roastLabel,
+          bagColor: c.bagColor,
+          notes: c.notes,
+          facts: c.facts,
+          process: c.product.process ?? "",
+          highland: Boolean(c.product.altitude?.trim()),
+          brewMethods: c.brewMethods,
+          netWeight: smallestBag(c.product),
+        }));
+        sceneKey = JSON.stringify(["story", sceneCoffees, fontFamily, isPhone, hiddenKey]);
+        // Back on a page seen before: its story is still built.
+        const kept = api.takeScene<StoryScene>(got, "story", sceneKey);
+        if (kept) {
+          kept.resume();
+          kept.resize();
+          scene = kept;
+          setReady(true);
+          run();
           return;
         }
         const built = await createStoryScene({
-          canvas,
-          coffees: coffees.map((c) => ({
-            name: c.name,
-            roast: c.roast,
-            roastLabel: c.roastLabel,
-            bagColor: c.bagColor,
-            notes: c.notes,
-            facts: c.facts,
-            process: c.product.process ?? "",
-            highland: Boolean(c.product.altitude?.trim()),
-            brewMethods: c.brewMethods,
-            netWeight: smallestBag(c.product),
-          })),
+          shared: got,
+          coffees: sceneCoffees,
           fontFamily,
           phone: isPhone,
           isStale: stale,
+          onProgress: (p) => report(0.75 + p * 0.25),
           hidden: hiddenKey ? (hiddenKey.split(",") as ChapterName[]) : [],
         });
-        // Closed, or the context was lost, while it was being built: throw it away.
+        // Closed while it was being built: throw it away.
         if (stale()) {
-          drop();
           built.dispose();
           return;
         }
+        // The context was lost while this was being built (before the page listened for it):
+        // handled as any loss, so it is rebuilt rather than drawn black.
+        if (got.lost) {
+          built.dispose();
+          onLost(new Event("webglcontextlost"));
+          return;
+        }
         scene = built;
-        sceneCanvas = canvas;
-        canvas.removeEventListener("webglcontextlost", onBuildLost);
         setReady(true);
         run();
       } catch {
-        drop();
-        if (stale()) return;
-        setFailed(true);
+        if (!stale()) setFailed(true);
+      } finally {
+        settled();
       }
     };
-    /** Finish with the current scene and its canvas. */
-    const teardown = () => {
-      const canvas = sceneCanvas;
-      if (canvas) {
-        canvas.removeEventListener("webglcontextlost", onLost);
-      }
-      scene?.dispose();
+    /**
+     * Finish with the current scene (kept, when `keep`, for coming back to the page), and give
+     * the shared canvas back (it stays alive).
+     */
+    const teardown = (keep: boolean) => {
+      if (scene && keep && shared && sharedApi)
+        sharedApi.parkScene(shared, "story", sceneKey, scene);
+      else scene?.dispose();
       scene = null;
-      canvas?.remove();
-      sceneCanvas = null;
+      if (shared && sharedApi) {
+        shared.renderer.domElement.removeEventListener("webglcontextlost", onLost);
+        sharedApi.detachCanvas(shared, host);
+      }
     };
 
     // Load a screen ahead, so the 3D is ready by the time the story arrives.
@@ -464,7 +509,8 @@ export function StoryStage({
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("mouseout", onLeave);
       if (raf) cancelAnimationFrame(raf);
-      teardown();
+      for (const u of untrack) u();
+      teardown(true);
       setReady(false);
     };
     // The coffees and the timeline are fixed for the page's life.
@@ -483,6 +529,100 @@ export function StoryStage({
     return () => window.clearInterval(id);
   }, [still, chapter, n, auto]);
   const stopAuto = useCallback(() => setAuto(false), []);
+
+  // Phones and tablets: one swipe takes the story to its next stop (see storyStops), gliding
+  // there, rather than a swipe moving it only part of the way and the momentum stopping
+  // anywhere. Past the first and last stops the page scrolls as usual; sideways drags (the
+  // ring), pinch zoom and touches outside the story are left alone. Mice, trackpads and
+  // keyboards scroll as always.
+  useEffect(() => {
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    if (still || !section || !frame || !window.matchMedia("(pointer: coarse)").matches) return;
+    let start: { x: number; y: number } | null = null;
+    let mode: "undecided" | "native" | "steps" = "undecided";
+    let stepped = false;
+    let anim = 0;
+    /** The stop being glided to (screen heights), or -1. */
+    let target = -1;
+    const height = () => Math.max(1, frame.clientHeight);
+    const sectionTop = () => section.getBoundingClientRect().top + window.scrollY;
+    /** Where the story is, in screen heights (below 0: not reached; above total: passed). */
+    const at = () => (window.scrollY - sectionTop()) / height();
+    const stops = () => storyStops(tl, coffees[mod(live.current.ring, n)]?.facts.length ?? 0);
+    const glide = (to: number) => {
+      target = to;
+      const from = window.scrollY;
+      const goal = sectionTop() + to * height();
+      const ms = Math.min(1000, Math.max(550, 450 + (Math.abs(goal - from) / height()) * 260));
+      const t0 = performance.now();
+      cancelAnimationFrame(anim);
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms);
+        const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+        window.scrollTo(0, from + (goal - from) * e);
+        if (k < 1) anim = requestAnimationFrame(step);
+        else {
+          anim = 0;
+          target = -1;
+        }
+      };
+      anim = requestAnimationFrame(step);
+    };
+    const onStart = (e: TouchEvent) => {
+      const s = at();
+      // Only with the story on screen (its top in view, up to its end still in view).
+      if (e.touches.length !== 1 || s <= -1 || s >= tl.total + 1) {
+        start = null;
+        return;
+      }
+      start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      mode = "undecided";
+      stepped = false;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!start || mode === "native") return;
+      if (e.touches.length !== 1) {
+        start = null;
+        return;
+      }
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      const dir = dy < 0 ? 1 : -1; // finger up: on through the story
+      const from = target >= 0 ? target : at();
+      if (mode === "undecided") {
+        // Past the first or last stop: the page is the page.
+        if (dy !== 0 && Math.abs(dy) >= Math.abs(dx) && nextStop(stops(), from, dir) === null) {
+          mode = "native";
+          return;
+        }
+        mode = "steps";
+      }
+      // The story moves only by stops: no scrolling (and no momentum) of its own.
+      if (e.cancelable) e.preventDefault();
+      if (!stepped && Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
+        stepped = true;
+        const to = nextStop(stops(), from, dir);
+        if (to !== null) glide(to);
+      }
+    };
+    const onEnd = () => {
+      start = null;
+    };
+    // On the story itself, not the window: touches in the menu, a dialog or a later section's
+    // carousel are theirs, and the rest of the page keeps fully passive (fast) scrolling.
+    section.addEventListener("touchstart", onStart, { passive: true });
+    section.addEventListener("touchmove", onMove, { passive: false });
+    section.addEventListener("touchend", onEnd, { passive: true });
+    section.addEventListener("touchcancel", onEnd, { passive: true });
+    return () => {
+      section.removeEventListener("touchstart", onStart);
+      section.removeEventListener("touchmove", onMove);
+      section.removeEventListener("touchend", onEnd);
+      section.removeEventListener("touchcancel", onEnd);
+      cancelAnimationFrame(anim);
+    };
+  }, [still, tl, n, coffees]);
 
   // Drag the ring sideways (touch scrolling up and down still scrolls the page).
   const drag = useRef<{ x: number; id: number } | null>(null);
@@ -609,7 +749,7 @@ export function StoryStage({
           />
 
           {/* Until the 3D is ready: the LENS bean, breathing (never a picture of a bag). */}
-          <StoryLoader ready={ready} />
+          <StoryLoader ready={ready} progress={loadProgress} />
 
           {/* Ring: the headline staff wrote, and the controls. */}
           <div
@@ -729,7 +869,8 @@ export function StoryStage({
               {buttonLabel && (
                 <Link
                   href={`/beans/${coffee.slug}`}
-                  className="mt-6 hidden h-11 items-center rounded-full bg-(--ink) px-6 text-[15px] font-medium text-(--wash-ink) md:inline-flex"
+                  // Phones tall enough to have room above the bag show it too.
+                  className="mt-6 hidden h-11 items-center rounded-full bg-(--ink) px-6 text-[15px] font-medium text-(--wash-ink) max-md:mt-5 md:inline-flex [@media(min-height:700px)]:inline-flex"
                   style={{ "--wash-ink": wash.darkInk ? "#fff" : "#1d1d1f" } as CSSProperties}
                 >
                   {buttonLabel}
@@ -788,7 +929,8 @@ export function StoryStage({
                 </span>
               ))}
             </p>
-            <p className="mt-4 max-w-[30ch] text-[16px] leading-snug text-(--soft) md:mt-6 md:text-[19px]">
+            {/* On tablets the ceremony stands close: the line keeps to the left third. */}
+            <p className="mt-4 max-w-[30ch] text-[16px] leading-snug text-(--soft) md:mt-6 md:max-w-[min(30ch,34vw)] md:text-[19px]">
               {brew.steps[brewStep]?.line}
             </p>
           </div>
@@ -859,10 +1001,14 @@ export function StoryStage({
                   }}
                 >
                   <span className="text-[16px] font-semibold">{clean(c.name)}</span>
-                  <span className="text-[13px] text-(--soft)">
-                    {c.roastLabel}
-                    {c.fromPriceCents !== null && ` · From ${formatEtb(c.fromPriceCents)}`}
-                  </span>
+                  {/* Roast and price on lines of their own: two lines on every screen (layout.ts
+                      leaves room for exactly that), never a price broken across two. */}
+                  <span className="text-[13px] leading-snug text-(--soft)">{c.roastLabel}</span>
+                  {c.fromPriceCents !== null && (
+                    <span className="text-[13px] leading-snug text-(--soft)">
+                      From {formatEtb(c.fromPriceCents)}
+                    </span>
+                  )}
                 </button>
               );
             })}

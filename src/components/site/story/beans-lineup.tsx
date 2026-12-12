@@ -9,8 +9,8 @@ import { bagInfoFor } from "./coffee-data";
 import { useMedia, useWebgl, washStyle } from "./hooks";
 import { lineupLayout } from "./layout";
 import { MIST_WASH, washFor } from "./palette";
+import { trackPage3D } from "./page-ready";
 import { StoryLoader } from "./story-loader";
-import { newCanvas } from "./webgl";
 import { FlatBag, type StoryStageCoffee } from "./story-stage";
 
 const ROAST_NAME = { light: "Light", medium: "Medium", dark: "Dark" } as const;
@@ -38,12 +38,14 @@ export function BeansLineup({ coffees }: { coffees: StoryStageCoffee[] }) {
   const [failed, setFailed] = useState(false);
   const still = !gl || failed;
   const [ready, setReady] = useState(false);
+  /** How far the 3D has got, 0…1 (the loading bean fills with it). */
+  const [loadProgress, setLoadProgress] = useState(0);
   const [view, setView] = useState({ w: 1440, h: 900 });
   const [hover, setHover] = useState(-1);
   const [filter, setFilter] = useState<"light" | "medium" | "dark" | null>(null);
   const [opening, setOpening] = useState(-1);
   const frameRef = useRef<HTMLDivElement>(null);
-  /** Holds the 3D canvas: each build makes its own (see newCanvas). */
+  /** Where the visit's shared 3D canvas is put while this page shows (see shared-3d.ts). */
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const live = useRef({
     hover: -1,
@@ -83,7 +85,6 @@ export function BeansLineup({ coffees }: { coffees: StoryStageCoffee[] }) {
     let disposed = false;
     const liveNow = live.current;
     let viewer: BagViewer | null = null;
-    let viewerCanvas: HTMLCanvasElement | null = null;
     let raf = 0;
     let onScreen = true;
     let pointerMovedAt = 0;
@@ -207,77 +208,112 @@ export function BeansLineup({ coffees }: { coffees: StoryStageCoffee[] }) {
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.addEventListener("mouseout", onLeave);
 
-    /** Finish with the current viewer and its canvas. */
-    const teardown = () => {
-      viewerCanvas?.removeEventListener("webglcontextlost", onLost);
-      viewer?.dispose();
+    // The visit's shared 3D (one renderer for every page; see shared-3d.ts), once loaded.
+    let shared: import("./shared-3d").Shared3D | null = null;
+    let sharedApi: typeof import("./shared-3d") | null = null;
+    /** What the view is built from (a parked view built from the same is taken back). */
+    let viewKey = "";
+    /**
+     * Finish with the current view (kept, when `keep`, for coming back to the page), and give
+     * the shared canvas back (it stays alive).
+     */
+    const teardown = (keep: boolean) => {
+      if (viewer && keep && shared && sharedApi)
+        sharedApi.parkScene(shared, "lineup", viewKey, viewer);
+      else viewer?.dispose();
       viewer = null;
-      viewerCanvas?.remove();
-      viewerCanvas = null;
+      if (shared && sharedApi) {
+        shared.renderer.domElement.removeEventListener("webglcontextlost", onLost);
+        sharedApi.detachCanvas(shared, host);
+      }
     };
-    // The browser took the context away: build again on a fresh canvas.
+    // The browser took the WebGL context away: the shared 3D is rebuilt and this view with it,
+    // at most twice, then the still version.
+    let losses = 0;
     function onLost(e: Event) {
       e.preventDefault();
-      if (e.target !== viewerCanvas) return;
-      teardown();
+      attempt++;
+      const lostEngine = shared;
+      teardown(false);
+      if (lostEngine) sharedApi?.resetShared(lostEngine);
       setReady(false);
-      if (!disposed) void load();
+      if (disposed) return;
+      if (++losses <= 2) void load();
+      else setFailed(true);
     }
     let attempt = 0;
-    let buildLosses = 0;
+    /** Builds still counted as getting ready (released when the page closes). */
+    const untrack: (() => void)[] = [];
     const load = async () => {
       const mine = ++attempt;
       const stale = () => disposed || mine !== attempt;
-      // A new canvas for this build: never two renderers on one WebGL context.
-      const canvas = newCanvas(host);
-      // Lost while this build is still under way (and not given back): try again on a fresh
-      // canvas, at most twice, then the still version.
-      const onBuildLost = (e: Event) => {
-        e.preventDefault();
-        if (stale() || viewerCanvas === canvas) return;
-        attempt++;
-        canvas.removeEventListener("webglcontextlost", onBuildLost);
-        canvas.remove();
-        if (++buildLosses <= 2) void load();
-        else setFailed(true);
+      // The first visit's loading screen waits for this (see app-loader.tsx).
+      const settled = trackPage3D();
+      untrack.push(settled);
+      const report = (p: number) => {
+        if (!stale()) setLoadProgress((prev) => Math.max(prev, p));
       };
-      canvas.addEventListener("webglcontextlost", onBuildLost);
-      const drop = () => {
-        canvas.removeEventListener("webglcontextlost", onBuildLost);
-        canvas.remove();
-      };
+      setLoadProgress(0);
       try {
         const fontFamily = getComputedStyle(document.body).fontFamily;
         await Promise.all([
           document.fonts.ready,
           document.fonts.load(`800 188px ${fontFamily}`).catch(() => []),
         ]);
-        const { createBagViewer } = await import("./bag-viewer");
-        if (stale()) {
-          drop();
-          return;
-        }
-        const built = await createBagViewer({
-          canvas,
+        report(0.06);
+        const [{ createBagViewer }, api] = await Promise.all([
+          import("./bag-viewer"),
+          import("./shared-3d"),
+        ]);
+        sharedApi = api;
+        report(0.15);
+        if (stale()) return;
+        const got = await api.getShared3D({
           bags: coffees.map(bagInfoFor),
           fontFamily,
           phone,
+          onProgress: (p) => report(0.15 + p * 0.65),
+        });
+        if (stale()) return;
+        const canvas = api.attachCanvas(got, host);
+        canvas.addEventListener("webglcontextlost", onLost);
+        shared = got;
+        const bags = coffees.map(bagInfoFor);
+        viewKey = JSON.stringify(["viewer", bags, phone]);
+        // Back on a page seen before: its view is still built.
+        const kept = api.takeScene<BagViewer>(got, "lineup", viewKey);
+        if (kept) {
+          kept.resize();
+          viewer = kept;
+          setReady(true);
+          kick();
+          return;
+        }
+        const built = await createBagViewer({
+          shared: got,
+          bags,
+          phone,
           isStale: stale,
+          onProgress: (p) => report(0.8 + p * 0.2),
         });
         if (stale()) {
-          drop();
           built.dispose();
           return;
         }
+        // The context was lost while this was being built (before the page listened for it):
+        // handled as any loss, so it is rebuilt rather than drawn black.
+        if (got.lost) {
+          built.dispose();
+          onLost(new Event("webglcontextlost"));
+          return;
+        }
         viewer = built;
-        viewerCanvas = canvas;
-        canvas.removeEventListener("webglcontextlost", onBuildLost);
-        canvas.addEventListener("webglcontextlost", onLost);
         setReady(true);
         kick();
       } catch {
-        drop();
         if (!stale()) setFailed(true);
+      } finally {
+        settled();
       }
     };
     void load();
@@ -299,7 +335,8 @@ export function BeansLineup({ coffees }: { coffees: StoryStageCoffee[] }) {
       screenObserver.disconnect();
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("mouseout", onLeave);
-      teardown();
+      for (const u of untrack) u();
+      teardown(true);
     };
     // The coffees are fixed for the page's life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -366,7 +403,7 @@ export function BeansLineup({ coffees }: { coffees: StoryStageCoffee[] }) {
         data-ready={ready}
         className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
       />
-      <StoryLoader ready={ready} />
+      <StoryLoader ready={ready} progress={loadProgress} />
 
       <div className="absolute inset-x-0 top-12 text-center md:top-16">
         <p className="text-[14px] font-medium text-(--soft)">Roasted in Addis Ababa</p>
