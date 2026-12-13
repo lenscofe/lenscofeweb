@@ -530,55 +530,53 @@ export function StoryStage({
   }, [still, chapter, n, auto]);
   const stopAuto = useCallback(() => setAuto(false), []);
 
-  // Phones and tablets: one swipe takes the story to its next stop (see storyStops), gliding
-  // there, rather than a swipe moving it only part of the way and the momentum stopping
-  // anywhere. Past the first and last stops the page scrolls as usual; sideways drags (the
-  // ring), pinch zoom and touches outside the story are left alone. Mice, trackpads and
-  // keyboards scroll as always.
+  // Phones and tablets: one swipe takes the story to its next stop (see storyStops). The page
+  // follows the finger from the first pixel; let go and the browser's own smooth scroll carries
+  // it to the stop (on the compositor where it can, so it stays smooth however busy the 3D is).
+  // A small move goes back. Past the first and last stops the page scrolls as usual; sideways
+  // drags (the ring), pinch zoom and touches outside the story are left alone. Mice, trackpads
+  // and keyboards scroll as always.
   useEffect(() => {
     const section = sectionRef.current;
     const frame = frameRef.current;
     if (still || !section || !frame || !window.matchMedia("(pointer: coarse)").matches) return;
-    let start: { x: number; y: number } | null = null;
-    let mode: "undecided" | "native" | "steps" = "undecided";
-    let stepped = false;
-    let anim = 0;
-    /** The stop being glided to (screen heights), or -1. */
+    let start: { x: number; y: number; scroll: number; from: number } | null = null;
+    let mode: "undecided" | "native" | "steps" | "side" = "undecided";
+    let lastY = 0;
+    /** The stop last sent to (screen heights) and when, while it may still be on its way. */
     let target = -1;
+    let sentAt = 0;
     const height = () => Math.max(1, frame.clientHeight);
     const sectionTop = () => section.getBoundingClientRect().top + window.scrollY;
+    /** Only a header above the story: the top of the page is its first stop (else the first
+     * swipe would only slide the header away). */
+    const headerOnly = () => sectionTop() <= window.innerHeight * 0.2;
     /** Where the story is, in screen heights (below 0: not reached; above total: passed). */
     const at = () => (window.scrollY - sectionTop()) / height();
     const stops = () => storyStops(tl, coffees[mod(live.current.ring, n)]?.facts.length ?? 0);
-    const glide = (to: number) => {
-      target = to;
-      const from = window.scrollY;
-      const goal = sectionTop() + to * height();
-      const ms = Math.min(1000, Math.max(550, 450 + (Math.abs(goal - from) / height()) * 260));
-      const t0 = performance.now();
-      cancelAnimationFrame(anim);
-      const step = (now: number) => {
-        const k = Math.min(1, (now - t0) / ms);
-        const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-        window.scrollTo(0, from + (goal - from) * e);
-        if (k < 1) anim = requestAnimationFrame(step);
-        else {
-          anim = 0;
-          target = -1;
-        }
-      };
-      anim = requestAnimationFrame(step);
-    };
+    const yOf = (stop: number) =>
+      stop === 0 && headerOnly() ? 0 : sectionTop() + stop * height();
+    const send = (top: number) => window.scrollTo({ top, behavior: "smooth" });
     const onStart = (e: TouchEvent) => {
       const s = at();
-      // Only with the story on screen (its top in view, up to its end still in view).
-      if (e.touches.length !== 1 || s <= -1 || s >= tl.total + 1) {
+      // Only with the story on screen (its top in view, up to its end still in view), and not
+      // while pinch-zoomed in (the finger pans the zoomed view then).
+      const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+      if (e.touches.length !== 1 || zoomed || s <= -1 || s >= tl.total + 1) {
         start = null;
         return;
       }
-      start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      // Touched again while the last swipe is still gliding: count on from where it is going.
+      const going =
+        target >= 0 &&
+        performance.now() - sentAt < 1500 &&
+        Math.abs(window.scrollY - yOf(target)) > 2;
+      if (!going) target = -1;
+      const from = going ? target : headerOnly() ? Math.max(0, s) : s;
+      const y = e.touches[0].clientY;
+      start = { x: e.touches[0].clientX, y, scroll: window.scrollY, from };
+      lastY = y;
       mode = "undecided";
-      stepped = false;
     };
     const onMove = (e: TouchEvent) => {
       if (!start || mode === "native") return;
@@ -588,39 +586,101 @@ export function StoryStage({
       }
       const dx = e.touches[0].clientX - start.x;
       const dy = e.touches[0].clientY - start.y;
-      const dir = dy < 0 ? 1 : -1; // finger up: on through the story
-      const from = target >= 0 ? target : at();
+      // The browser is already scrolling (touched while a flick still coasts): it won't hand the
+      // gesture over, so it stays the browser's rather than two scrolls fighting.
+      if (!e.cancelable) {
+        mode = "native";
+        return;
+      }
+      // Decided on the first move: a browser only lets a page stop its scrolling from there.
       if (mode === "undecided") {
-        // Past the first or last stop: the page is the page.
-        if (dy !== 0 && Math.abs(dy) >= Math.abs(dx) && nextStop(stops(), from, dir) === null) {
-          mode = "native";
-          return;
-        }
-        mode = "steps";
+        if (dy !== 0 && Math.abs(dy) >= Math.abs(dx)) {
+          // Past the first or last stop: the page is the page.
+          if (nextStop(stops(), start.from, dy < 0 ? 1 : -1) === null) {
+            mode = "native";
+            return;
+          }
+          mode = "steps";
+        } else mode = "side";
       }
-      // The story moves only by stops: no scrolling (and no momentum) of its own.
-      if (e.cancelable) e.preventDefault();
-      if (!stepped && Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) {
-        stepped = true;
-        const to = nextStop(stops(), from, dir);
-        if (to !== null) glide(to);
-      }
+      // The story moves only by stops: no native scrolling (and no momentum) of its own.
+      e.preventDefault();
+      // Sideways is the ring's drag: the page stays put. Otherwise it follows the finger.
+      if (mode !== "steps") return;
+      lastY = e.touches[0].clientY;
+      window.scrollTo(0, start.scroll - dy);
     };
     const onEnd = () => {
+      const was = start;
       start = null;
+      if (!was || mode !== "steps") return;
+      const dy = lastY - was.y;
+      const dir = dy < 0 ? 1 : -1;
+      const list = stops();
+      let to = Math.abs(dy) > 24 ? nextStop(list, was.from, dir) : null;
+      // One stop at least; dragged on past it (a long drag on a short screen), the stop nearest
+      // where the finger let go.
+      const now = at();
+      for (let next = to === null ? null : nextStop(list, to, dir); to !== null && next !== null; ) {
+        if (dir * (now - (to + next) / 2) <= 0) break;
+        to = next;
+        next = nextStop(list, to, dir);
+      }
+      if (to === null) {
+        send(was.scroll);
+        return;
+      }
+      target = to;
+      sentAt = performance.now();
+      send(yOf(to));
     };
-    // On the story itself, not the window: touches in the menu, a dialog or a later section's
-    // carousel are theirs, and the rest of the page keeps fully passive (fast) scrolling.
+    // Left between stops by the browser's own scrolling (a flick from below the story coasting
+    // into it, or one the browser kept): once it comes to rest, on to the nearest stop.
+    let fingers = 0;
+    let settle = 0;
+    const onFingers = (e: TouchEvent) => {
+      fingers = e.touches.length;
+      // A touch may have stopped a glide short (with no scrolling after it): check once lifted.
+      if (fingers === 0) onScroll();
+    };
+    const onScroll = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        // Still on its way to a stop: look again shortly (it may yet be stopped short).
+        const gliding =
+          target >= 0 &&
+          performance.now() - sentAt < 1500 &&
+          Math.abs(window.scrollY - yOf(target)) > 2;
+        if (gliding) return onScroll();
+        const s = at();
+        const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+        if (fingers > 0 || zoomed || s <= 0 || s >= tl.total) return;
+        const list = stops();
+        const near = list.reduce((a, b) => (Math.abs(b - s) < Math.abs(a - s) ? b : a), list[0]);
+        if (near === undefined || Math.abs(near - s) < 0.01) return;
+        target = near;
+        sentAt = performance.now();
+        send(yOf(near));
+      }, 160);
+    };
     section.addEventListener("touchstart", onStart, { passive: true });
     section.addEventListener("touchmove", onMove, { passive: false });
     section.addEventListener("touchend", onEnd, { passive: true });
     section.addEventListener("touchcancel", onEnd, { passive: true });
+    window.addEventListener("touchstart", onFingers, { passive: true });
+    window.addEventListener("touchend", onFingers, { passive: true });
+    window.addEventListener("touchcancel", onFingers, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       section.removeEventListener("touchstart", onStart);
       section.removeEventListener("touchmove", onMove);
       section.removeEventListener("touchend", onEnd);
       section.removeEventListener("touchcancel", onEnd);
-      cancelAnimationFrame(anim);
+      window.removeEventListener("touchstart", onFingers);
+      window.removeEventListener("touchend", onFingers);
+      window.removeEventListener("touchcancel", onFingers);
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(settle);
     };
   }, [still, tl, n, coffees]);
 
