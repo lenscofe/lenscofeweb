@@ -240,6 +240,59 @@
     translate: var(--tw-translate-x, 0) var(--tw-translate-y, 0);
   }
 }
+/* The scroll cue on the story's first screen: it arrives a moment after the 3D, and a bead of
+   ink runs down its line. */
+/* (Visible only as it starts to show, so it can't be clicked or reached before it is seen.) */
+.story-cue[data-active="true"] {
+  transition:
+    opacity 0.55s ease 0.8s,
+    transform 0.55s ease 0.8s,
+    visibility 0s linear 0.8s;
+}
+.story-cue-line {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1px;
+}
+.story-cue-line::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 40%;
+  background: var(--ink);
+  border-radius: 1px;
+  animation: story-cue 2.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+@keyframes story-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  70%,
+  100% {
+    transform: translateY(250%);
+  }
+}
+/* On phones its arrow nudges up, the way the page will go. */
+.story-cue-nudge {
+  animation: story-cue-nudge 2.2s ease-in-out infinite;
+}
+@keyframes story-cue-nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-cue-line::after,
+  .story-cue-nudge {
+    animation: none;
+  }
+}
 /* The story's huge background name: centred, drifting with the scroll, very faint. */
 .story-giant {
   translate: -50% calc(-50% + (0.5 - var(--t-facts, 0.5)) * 90px);

@@ -136,6 +136,8 @@ export function StoryStage({
   const [chapter, setChapter] = useState<ChapterName>("ring");
   const [fact, setFact] = useState(-1);
   const [brewStep, setBrewStep] = useState(0);
+  /** Not scrolled into the story yet: the scroll cue shows. */
+  const [atTop, setAtTop] = useState(true);
   const [filter, setFilter] = useState<"light" | "medium" | "dark" | null>(null);
   const router = useRouter();
   /** The lineup bag pointed at (-1 none), and the one chosen to open (-1 none). */
@@ -230,13 +232,14 @@ export function StoryStage({
     let lastChapter: ChapterName | null = null;
     let lastFact = -2;
     let lastBrewStep = -1;
+    // null: the first tick always writes (the state outlives a visit to another page).
+    let lastAtTop: boolean | null = null;
 
-    const scroll = () => {
-      const r = section.getBoundingClientRect();
+    /** Where the story is (screen heights), from the section's top on screen. */
+    const scrollAt = (top: number) =>
       // In the frame's height (svh, like the section's), not innerHeight: on phones the two
       // differ while the toolbar is hidden, and the end of the story would be out of reach.
-      return Math.min(tl.total, Math.max(0, -r.top / Math.max(1, frame.clientHeight)));
-    };
+      Math.min(tl.total, Math.max(0, -top / Math.max(1, frame.clientHeight)));
 
     const lastGlow = { x: NaN, y: NaN };
     // Style values written last frame: only changes are written.
@@ -250,11 +253,22 @@ export function StoryStage({
 
     const tick = () => {
       raf = 0;
-      const s = scroll();
+      const sectionTop = section.getBoundingClientRect().top;
+      const s = scrollAt(sectionTop);
       const { chapter: c } = chapterAt(tl, s);
       if (c.name !== lastChapter) {
         lastChapter = c.name;
         setChapter(c.name);
+      }
+      // With only the header above the story, at the very top of the page the header still
+      // pushes it down: its bottom row rises by as much, so nothing there starts cut off below
+      // the screen. (With a section above it, the story scrolls in as usual.)
+      const headerOnly = sectionTop + window.scrollY <= window.innerHeight * 0.2;
+      set("--lift", headerOnly ? Math.max(0, sectionTop) : 0);
+      const top = s < 0.12;
+      if (top !== lastAtTop) {
+        lastAtTop = top;
+        setAtTop(top);
       }
       const nf = coffees[mod(live.current.ring, n)]?.facts.length ?? 0;
       const f = factAt(tl, s, nf);
@@ -530,6 +544,19 @@ export function StoryStage({
   }, [still, chapter, n, auto]);
   const stopAuto = useCallback(() => setAuto(false), []);
 
+  /** The scroll cue: takes the story to its next stop, as one swipe would. */
+  const toNextStop = () => {
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    if (!section || !frame) return;
+    const h = Math.max(1, frame.clientHeight);
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    const s = Math.max(0, (window.scrollY - top) / h);
+    const stops = storyStops(tl, coffees[mod(live.current.ring, n)]?.facts.length ?? 0);
+    const to = nextStop(stops, s, 1);
+    if (to !== null) window.scrollTo({ top: top + to * h, behavior: "smooth" });
+  };
+
   // Phones and tablets: one swipe takes the story to its next stop (see storyStops). The page
   // follows the finger from the first pixel; let go and the browser's own smooth scroll carries
   // it to the stop (on the compositor where it can, so it stays smooth however busy the 3D is).
@@ -554,8 +581,7 @@ export function StoryStage({
     /** Where the story is, in screen heights (below 0: not reached; above total: passed). */
     const at = () => (window.scrollY - sectionTop()) / height();
     const stops = () => storyStops(tl, coffees[mod(live.current.ring, n)]?.facts.length ?? 0);
-    const yOf = (stop: number) =>
-      stop === 0 && headerOnly() ? 0 : sectionTop() + stop * height();
+    const yOf = (stop: number) => (stop === 0 && headerOnly() ? 0 : sectionTop() + stop * height());
     const send = (top: number) => window.scrollTo({ top, behavior: "smooth" });
     const onStart = (e: TouchEvent) => {
       const s = at();
@@ -621,7 +647,7 @@ export function StoryStage({
       // One stop at least; dragged on past it (a long drag on a short screen), the stop nearest
       // where the finger let go.
       const now = at();
-      for (let next = to === null ? null : nextStop(list, to, dir); to !== null && next !== null; ) {
+      for (let next = to === null ? null : nextStop(list, to, dir); to !== null && next !== null;) {
         if (dir * (now - (to + next) / 2) <= 0) break;
         to = next;
         next = nextStop(list, to, dir);
@@ -815,7 +841,7 @@ export function StoryStage({
           <div
             data-active={chapter === "ring"}
             style={{ "--td": `var(--t-ring)` } as CSSProperties}
-            className="story-step story-drift container-lens absolute inset-x-0 top-20 md:top-auto md:bottom-12"
+            className="story-step story-drift container-lens absolute inset-x-0 top-20 md:top-auto md:bottom-[calc(3rem+var(--lift,0)*1px)]"
           >
             <div className="max-w-[460px]">
               {eyebrow && <p className="mb-2 text-[15px] font-medium text-(--soft)">{eyebrow}</p>}
@@ -832,7 +858,7 @@ export function StoryStage({
           </div>
           <div
             data-active={chapter === "ring"}
-            className="story-step absolute inset-x-0 bottom-8 flex flex-col items-center gap-3 md:right-12 md:bottom-12 md:left-auto md:items-end"
+            className="story-step absolute inset-x-0 bottom-[calc(2rem+var(--lift,0)*1px)] flex flex-col items-center gap-3 md:right-12 md:bottom-[calc(3rem+var(--lift,0)*1px)] md:left-auto md:items-end"
           >
             {/* Announced only when the visitor changes the coffee, not on every automatic turn. */}
             <p className="sr-only" aria-live="polite">
@@ -886,6 +912,20 @@ export function StoryStage({
               </div>
             )}
           </div>
+          {/* The scroll cue, bottom centre: between the headline and the controls on wide screens
+            (not on short ones, where they fill the bottom); small, under the controls, on phones
+            and tablets (centred on phones; on tablets at the right, clear of the headline). */}
+          <ScrollCue
+            active={chapter === "ring" && atTop && ready}
+            onClick={toNextStop}
+            className="absolute bottom-[calc(2.5rem+var(--lift,0)*1px)] left-1/2 -translate-x-1/2 max-[1080px]:hidden [@media(max-height:599px)]:hidden"
+          />
+          <ScrollCue
+            compact
+            active={chapter === "ring" && atTop && ready}
+            onClick={toNextStop}
+            className="absolute bottom-[calc(0.25rem+var(--lift,0)*1px)] left-1/2 -translate-x-1/2 min-[1080px]:hidden md:right-9 md:left-auto md:translate-x-0 [@media(min-width:768px)_and_(max-height:599px)]:hidden"
+          />
 
           {/* Step out: the coffee itself. */}
           <div
@@ -1084,6 +1124,60 @@ export function StoryStage({
         </div>
       </section>
     </>
+  );
+}
+
+/** "There is more below", on the story's first screen only, once the 3D is there; a click or
+ * tap goes to the next stop. Wide screens: the word over a thin line with a bead running down
+ * it. Phones and tablets (compact): one small line at the bottom, its arrow nudging up. It
+ * says "Swipe up" to fingers and "Scroll" to a mouse (and, to screen readers, what for). */
+function ScrollCue({
+  active,
+  onClick,
+  className,
+  compact = false,
+}: {
+  active: boolean;
+  onClick: () => void;
+  className: string;
+  compact?: boolean;
+}) {
+  if (compact) {
+    return (
+      <button
+        type="button"
+        data-active={active}
+        onClick={onClick}
+        className={`story-step story-cue flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] leading-4 font-medium text-(--soft) ${className}`}
+      >
+        <svg viewBox="0 0 16 16" className="story-cue-nudge size-3" aria-hidden>
+          <path
+            d="M3.5 10l4.5-4.5 4.5 4.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="pointer-fine:hidden">Swipe up</span>
+        <span className="hidden pointer-fine:inline">Scroll</span>
+        <span className="sr-only"> to continue the story</span>
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      data-active={active}
+      onClick={onClick}
+      className={`story-step story-cue flex flex-col items-center gap-2 rounded-full px-3 pt-1 pb-0.5 text-[13px] font-medium text-(--soft) hover:text-(--ink) ${className}`}
+    >
+      <span>
+        Scroll<span className="sr-only"> to continue the story</span>
+      </span>
+      <span aria-hidden className="story-cue-line h-9 w-px bg-current/30" />
+    </button>
   );
 }
 
