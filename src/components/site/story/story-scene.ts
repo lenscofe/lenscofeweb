@@ -25,13 +25,13 @@ import {
   groundGeometry,
   groundMaterial,
   jebenaMaterial,
-  JEBENA_ROUGHNESS,
+  JEBENA_BAND,
   jebenaModel,
 } from "./brew";
 import { BAG_HEIGHT, BAG_WIDTH, markGeometry, type BagFact } from "./bag";
 import type { Shared3D } from "./shared-3d";
 import { lineupLayout, type LineupLayout } from "./layout";
-import { wetPotMaps } from "./surface";
+import { clayPotMaps } from "./surface";
 import { createTypeRing, ribbonGeometry } from "./type-ring";
 import { chapterAt, progress, timeline, type ChapterName, type Timeline } from "./timeline";
 
@@ -298,22 +298,24 @@ async function build({
   const jebenaShape = jebenaModel(phone ? 48 : 72);
   await step();
   report(0.66);
-  // Beads of water on the clay. Round the pot is about 1.7 times its height.
-  const wetMaps = wetPotMaps(
+  // Burnished black clay with its incised band (see clayPotMaps).
+  const clayScale = lite ? 0.5 : phone ? 0.6 : 1;
+  const clay = clayPotMaps(
     7,
-    Math.round((phone ? 0.6 : 1) * 1024),
-    Math.round((phone ? 0.6 : 1) * 600),
-    1.7,
-    JEBENA_ROUGHNESS,
+    Math.round(clayScale * 1024),
+    Math.round(clayScale * 512),
+    JEBENA_BAND,
   );
-  const wetNormal = new THREE.CanvasTexture(wetMaps.normal);
-  const wetRough = new THREE.CanvasTexture(wetMaps.rough);
-  for (const t of [wetNormal, wetRough]) {
+  const clayColor = new THREE.CanvasTexture(clay.color);
+  clayColor.colorSpace = THREE.SRGBColorSpace;
+  const clayNormal = new THREE.CanvasTexture(clay.normal);
+  const clayRough = new THREE.CanvasTexture(clay.rough);
+  for (const t of [clayColor, clayNormal, clayRough]) {
     t.wrapS = THREE.RepeatWrapping;
     t.anisotropy = anisotropy;
   }
-  disposables.push(wetNormal, wetRough);
-  const jebenaMat = jebenaMaterial(surfaceNormal, { normal: wetNormal, rough: wetRough });
+  disposables.push(clayColor, clayNormal, clayRough);
+  const jebenaMat = jebenaMaterial({ color: clayColor, normal: clayNormal, rough: clayRough });
   jebenaMat.envMap = env;
   const jebenaMesh = new THREE.Mesh(jebenaShape.geometry, jebenaMat);
   const jebena = new THREE.Group();

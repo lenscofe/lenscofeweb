@@ -8,8 +8,8 @@ import { hash, lerp, noise1 } from "./bean";
  * fine normal map for its texture.
  *
  * - Ground coffee: small irregular chunks (instanced).
- * - Jebena: the black clay pot (round body, long neck, spout, handle), about 1 tall, centred on
- *   its body.
+ * - Jebena: the black clay pot (round body, long neck, short spout, handle), about 1 tall,
+ *   centred on its body.
  * - The coffee's surface: a small wave simulation, so the stream rings it and it sloshes.
  * - Cini: the small white porcelain cup without a handle, with a thin gold rim and the coffee
  *   inside, about 0.42 tall and 0.73 wide, standing on y = 0.
@@ -57,34 +57,75 @@ function taperedTube(points: THREE.Vector3[], r0: number, r1: number, segments =
 
 /* ── Jebena ──────────────────────────────────────────────────────── */
 
+// Shaped after real Ethiopian jebenas: a round body on a small flat foot, a long neck with
+// incised rings where it meets the shoulder and a flared, trumpet-like lip, a short conical
+// spout out of the shoulder, and a strap handle from high on the neck down to the shoulder.
 const JEBENA_BODY: Profile = (() => {
   const p: Profile = [
     [0, 0],
-    [0.12, 0],
-    [0.14, 0.01],
-    [0.15, 0.03],
+    [0.13, 0],
+    [0.15, 0.008],
+    [0.162, 0.03],
   ];
-  // The round body: an ellipse, 0.33 wide and 0.24 high, around y = 0.24.
-  for (let i = 0; i <= 20; i++) {
-    const t = lerp(-0.62, 0.8, i / 20) * (Math.PI / 2);
-    p.push([0.33 * Math.cos(t), 0.24 + 0.24 * Math.sin(t)]);
+  // The round body: an ellipse, 0.315 wide and 0.27 high, around y = 0.285.
+  for (let i = 0; i <= 22; i++) {
+    const t = lerp(-0.6, 0.74, i / 22) * (Math.PI / 2);
+    p.push([0.315 * Math.cos(t), 0.285 + 0.27 * Math.sin(t)]);
   }
-  // Shoulder into the long neck, a small flared lip, then the opening.
   p.push(
-    [0.08, 0.52],
-    [0.067, 0.58],
-    [0.063, 0.7],
-    [0.062, 0.86],
-    [0.07, 0.9],
-    [0.084, 0.93],
-    [0.088, 0.945],
-    [0.076, 0.952],
-    [0.058, 0.935],
-    [0.05, 0.89],
+    // Shoulder into the neck, with two incised rings at its foot.
+    [0.095, 0.565],
+    [0.078, 0.595],
+    [0.072, 0.615],
+    [0.066, 0.622],
+    [0.072, 0.629],
+    [0.066, 0.637],
+    [0.071, 0.644],
+    // The neck, flaring into the lip, then down inside the opening.
+    [0.066, 0.68],
+    [0.062, 0.76],
+    [0.064, 0.82],
+    [0.072, 0.865],
+    [0.086, 0.905],
+    [0.1, 0.935],
+    [0.106, 0.948],
+    [0.1, 0.952],
+    [0.088, 0.944],
+    [0.072, 0.915],
+    [0.058, 0.885],
     [0, 0.875],
   );
   return p;
 })();
+
+/**
+ * The texture height (the turned body's v, 0 at the foot … 1 inside the opening) at height y on
+ * the outside of the pot: where the clay maps paint the shoulder's band.
+ */
+export function jebenaV(y: number) {
+  const n = JEBENA_BODY.length - 1;
+  for (let j = 0; j < n; j++) {
+    const [, y0] = JEBENA_BODY[j];
+    const [, y1] = JEBENA_BODY[j + 1];
+    if (y1 > y0 && y >= y0 && y <= y1) return (j + (y - y0) / (y1 - y0)) / n;
+  }
+  return 1;
+}
+/** The incised band on the shoulder (texture v, bottom to top). */
+export const JEBENA_BAND: [number, number] = [jebenaV(0.44), jebenaV(0.5)];
+/** A plain stretch of the neck (texture v), where the spout and handle take their clay from. */
+const JEBENA_PLAIN: [number, number] = [jebenaV(0.69), jebenaV(0.79)];
+
+/** The spout's, handle's and spout rim's texture: plain clay from the neck, not the band. */
+function plainUvs(g: THREE.BufferGeometry, u0: number) {
+  const uv = g.attributes.uv as THREE.BufferAttribute;
+  const [v0, v1] = JEBENA_PLAIN;
+  for (let i = 0; i < uv.count; i++) {
+    // Tubes: x runs along, y round. Round goes once across the map, which wraps: no seam, and
+    // about the neck's own scale.
+    uv.setXY(i, u0 + uv.getY(i), v0 + uv.getX(i) * (v1 - v0));
+  }
+}
 
 /** Shift so the origin is in the upper body: the jebena tips about there when it pours. */
 const JEBENA_LIFT = -0.36;
@@ -101,40 +142,47 @@ export interface JebenaModel {
 
 export function jebenaModel(segments = 72): JebenaModel {
   const body = new THREE.LatheGeometry(v2(JEBENA_BODY), segments);
+  // Short and conical, out of the shoulder.
   const spout = taperedTube(
     [
-      new THREE.Vector3(0.24, 0.33, 0),
-      new THREE.Vector3(0.33, 0.4, 0),
-      new THREE.Vector3(0.41, 0.5, 0),
-      new THREE.Vector3(0.47, 0.6, 0),
+      new THREE.Vector3(0.19, 0.4, 0),
+      new THREE.Vector3(0.27, 0.455, 0),
+      new THREE.Vector3(0.34, 0.51, 0),
+      new THREE.Vector3(0.4, 0.565, 0),
     ],
-    0.058,
-    0.027,
+    0.07,
+    0.028,
+    24,
   );
   const handle = taperedTube(
     [
-      new THREE.Vector3(-0.045, 0.75, 0),
-      new THREE.Vector3(-0.17, 0.76, 0),
-      new THREE.Vector3(-0.27, 0.63, 0),
-      new THREE.Vector3(-0.3, 0.47, 0),
-      new THREE.Vector3(-0.25, 0.37, 0),
+      new THREE.Vector3(-0.05, 0.8, 0),
+      new THREE.Vector3(-0.15, 0.83, 0),
+      new THREE.Vector3(-0.25, 0.77, 0),
+      new THREE.Vector3(-0.3, 0.62, 0),
+      new THREE.Vector3(-0.285, 0.5, 0),
+      new THREE.Vector3(-0.24, 0.44, 0),
     ],
     0.03,
     0.034,
     48,
     14,
   );
+  // A strap, not a rod: flattened across the pot.
+  handle.geometry.scale(1, 1, 1.35);
   // A rim around the spout's mouth, so it reads as an opening, not a cut.
-  const mouth = new THREE.TorusGeometry(0.027, 0.007, 10, 24);
+  const mouth = new THREE.TorusGeometry(0.028, 0.006, 10, 24);
   const tip = spout.curve.getPointAt(1);
   const dir = spout.curve.getTangentAt(1).normalize();
   mouth.lookAt(dir);
   mouth.translate(tip.x, tip.y, tip.z);
+  plainUvs(spout.geometry, 0.1);
+  plainUvs(handle.geometry, 0.45);
+  plainUvs(mouth, 0.8);
 
   const parts = [body, spout.geometry, handle.geometry, mouth];
-  // The uvs stay: the clay's fine normal map needs them. (All four parts have position, normal,
-  // uv and colour, so they merge.)
-  for (const g of parts) mottle(g, 0.08);
+  // (All four parts have position, normal, uv and colour, so they merge.)
+  for (const g of parts) mottle(g, 0.06);
   const geometry = mergeGeometries(parts)!;
   for (const g of parts) g.dispose();
   geometry.translate(0, JEBENA_LIFT, 0);
@@ -145,29 +193,28 @@ export function jebenaModel(segments = 72): JebenaModel {
   };
 }
 
-/** The clay's roughness, where it is dry. */
-export const JEBENA_ROUGHNESS = 0.55;
-
 /**
- * Black clay, smooth, with a soft satin sheen. `wet` (optional) adds beads of water: their
- * shape in its normal map, their gloss in its roughness map (made at JEBENA_ROUGHNESS).
+ * Burnished black clay (see clayPotMaps): a satin sheen polished in by hand, smoky brown where
+ * the firing left it lighter, the incised band catching the light.
  */
-export function jebenaMaterial(
-  normalMap: THREE.Texture,
-  wet?: { normal: THREE.Texture; rough: THREE.Texture },
-) {
+export function jebenaMaterial(maps: {
+  color: THREE.Texture;
+  normal: THREE.Texture;
+  rough: THREE.Texture;
+}) {
   return new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#0a0807"),
-    roughness: wet ? 1 : JEBENA_ROUGHNESS,
-    roughnessMap: wet?.rough ?? null,
-    clearcoat: 0.25,
-    clearcoatRoughness: 0.3,
-    sheen: 0.2,
-    sheenRoughness: 0.6,
-    sheenColor: new THREE.Color("#4a3a30"),
-    envMapIntensity: wet ? 0.6 : 0.35,
-    normalMap: wet?.normal ?? normalMap,
-    normalScale: wet ? new THREE.Vector2(1, 1) : new THREE.Vector2(0.18, 0.18),
+    color: new THREE.Color("#ffffff"),
+    map: maps.color,
+    roughness: 1,
+    roughnessMap: maps.rough,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.4,
+    sheen: 0.25,
+    sheenRoughness: 0.55,
+    sheenColor: new THREE.Color("#5a4535"),
+    envMapIntensity: 0.5,
+    normalMap: maps.normal,
+    normalScale: new THREE.Vector2(0.8, 0.8),
     vertexColors: true,
     side: THREE.DoubleSide,
   });

@@ -3,7 +3,7 @@ import { hash } from "./bean";
 /*
  * Surface detail for the story's objects, painted once into textures: the bag's film (creases
  * where it narrows to the seal, the zip, the bottom seam, the heat-sealed edges) and beads of
- * condensation, on the bag and on the jebena.
+ * condensation, on the bag; and the jebena's clay.
  *
  * Everything is a height field turned into a normal map, so it catches the light without extra
  * geometry. Drops are also painted into the colour and surface maps (water darkens the print a
@@ -381,23 +381,196 @@ export function paintDropsSurface(ctx: CanvasRenderingContext2D, drops: Drop[], 
 }
 
 /**
- * Beads of water on a turned pot (the jebena): a fine, almost still surface with drops, as a
- * normal map, and a roughness map where the drops are glossy and the clay is satin. `aspect` is
- * the surface's width (round the pot) over its height; `clay` is the clay's roughness (0…1).
+ * A jebena's clay, as colour, normal and roughness maps for its turned body (u round the pot, v
+ * from the foot up; `band` is the shoulder's incised band, v bottom to top). Black clay polished
+ * by hand: satin streaks running round the pot, small pits, smoky brown where the firing left it
+ * lighter, and the band's incised lines, dots, zigzag and hanging leaves, pale with clay dust.
  */
-export function wetPotMaps(seed: number, w: number, h: number, aspect: number, clay: number) {
-  // A light dew, not a downpour: on black clay every bead shows.
-  const drops = condensation(seed, aspect, 0.28, [[0.93, 1]]);
-  // No waves: they would not meet up round the pot (the map wraps), and fired clay is smooth.
-  const normal = filmNormal({ w, h, seed, aspect, creases: "none", wave: 0, drops });
-  const rough = document.createElement("canvas");
-  rough.width = w;
-  rough.height = h;
-  const ctx = rough.getContext("2d")!;
-  ctx.fillStyle = `rgb(0,${Math.round(clay * 255)},0)`;
-  ctx.fillRect(0, 0, w, h);
-  paintDropsSurface(ctx, drops, aspect);
-  return { normal, rough };
+export function clayPotMaps(seed: number, w: number, h: number, band: [number, number]) {
+  const canvas = () => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  };
+  const color = canvas();
+  const height = canvas();
+  const rough = canvas();
+  const C = color.getContext("2d")!;
+  const H = height.getContext("2d")!;
+  const R = rough.getContext("2d")!;
+  C.fillStyle = "#16110e";
+  C.fillRect(0, 0, w, h);
+  H.fillStyle = "rgb(128,128,128)";
+  H.fillRect(0, 0, w, h);
+  // Roughness lives in the green channel.
+  R.fillStyle = `rgb(0,${Math.round(0.5 * 255)},0)`;
+  R.fillRect(0, 0, w, h);
+  const rnd = random(seed);
+  /** Draw at x and its wrapped copies, so the seam round the back does not show. */
+  const wrap = (draw: (dx: number) => void) => {
+    for (const dx of [-w, 0, w]) draw(dx);
+  };
+  const scale = w / 1024;
+
+  // Firing clouds: smoky brown where the clay stayed lighter, a little ash grey.
+  for (let i = 0; i < 22; i++) {
+    const x = rnd() * w;
+    const y = rnd() * h;
+    const r = (60 + rnd() * 220) * scale;
+    const brown = rnd() < 0.7;
+    const a = brown ? 0.22 + rnd() * 0.3 : 0.1 + rnd() * 0.12;
+    wrap((dx) => {
+      const g = C.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+      g.addColorStop(0, brown ? `rgba(96,54,30,${a})` : `rgba(78,72,66,${a})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      C.fillStyle = g;
+      C.fillRect(x + dx - r, y - r, r * 2, r * 2);
+      // A touch rougher where it is lighter (less polish took).
+      const q = R.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+      q.addColorStop(0, `rgba(0,165,0,${a})`);
+      q.addColorStop(1, "rgba(0,165,0,0)");
+      R.fillStyle = q;
+      R.fillRect(x + dx - r, y - r, r * 2, r * 2);
+    });
+  }
+
+  // Burnishing: a smooth stone rubbed round and round the pot leaves long glossy streaks.
+  H.lineCap = R.lineCap = C.lineCap = "round";
+  for (let i = 0; i < 520; i++) {
+    const x = rnd() * w;
+    const y = rnd() * h;
+    const len = (60 + rnd() * 260) * scale;
+    const bend = (rnd() - 0.5) * 10 * scale;
+    const width = (4 + rnd() * 10) * scale;
+    const light = rnd() < 0.5;
+    const a = 0.025 + rnd() * 0.04;
+    wrap((dx) => {
+      const path = () => {
+        const ctxs = [H, R, C];
+        for (const k of ctxs) {
+          k.beginPath();
+          k.moveTo(x + dx, y);
+          k.quadraticCurveTo(x + dx + len / 2, y + bend, x + dx + len, y + bend * 0.4);
+        }
+      };
+      path();
+      // Polish barely changes the shape: a whisper in the height, the gloss is the point.
+      H.strokeStyle = light ? `rgba(255,255,255,${a * 0.3})` : `rgba(0,0,0,${a * 0.3})`;
+      H.lineWidth = width;
+      H.stroke();
+      R.strokeStyle = `rgba(0,70,0,${a * 4})`;
+      R.lineWidth = width;
+      R.stroke();
+      C.strokeStyle = `rgba(255,240,225,${a * 0.25})`;
+      C.lineWidth = width;
+      C.stroke();
+    });
+  }
+
+  // Pits and grit.
+  for (let i = 0; i < 220; i++) {
+    const x = rnd() * w;
+    const y = rnd() * h;
+    const r = (0.5 + rnd() ** 3 * 1.1) * scale;
+    H.fillStyle = `rgba(0,0,0,${0.15 + rnd() * 0.25})`;
+    H.beginPath();
+    H.arc(x, y, r, 0, Math.PI * 2);
+    H.fill();
+    R.fillStyle = "rgba(0,190,0,0.4)";
+    R.beginPath();
+    R.arc(x, y, r, 0, Math.PI * 2);
+    R.fill();
+  }
+
+  // The incised band. Canvas y runs down; v runs up.
+  const yTop = (1 - band[1]) * h;
+  const yBot = (1 - band[0]) * h;
+  const groove = (draw: (k: CanvasRenderingContext2D) => void, width: number) => {
+    // Cut into the clay (low, rough), pale with dust in the colour.
+    H.strokeStyle = H.fillStyle = "rgba(0,0,0,0.85)";
+    R.strokeStyle = R.fillStyle = "rgba(0,225,0,0.9)";
+    C.strokeStyle = C.fillStyle = "rgba(128,112,96,0.55)";
+    for (const k of [H, R, C]) {
+      k.lineWidth = width * scale;
+      k.beginPath();
+      draw(k);
+    }
+  };
+  const line = (y: number, width: number) =>
+    groove((k) => {
+      k.moveTo(0, y);
+      k.lineTo(w, y);
+      k.stroke();
+    }, width);
+  line(yTop, 2.4);
+  line(yTop + 5 * scale, 1.6);
+  line(yBot, 2.4);
+  // A row of dots under the top lines.
+  const dots = 96;
+  for (let i = 0; i < dots; i++) {
+    const x = ((i + 0.5) / dots) * w;
+    groove((k) => {
+      k.arc(x, yTop + 11 * scale, 1.8 * scale, 0, Math.PI * 2);
+      k.fill();
+    }, 1);
+  }
+  // A zigzag between the dots and the bottom line.
+  const zigs = 48;
+  const z0 = yTop + 17 * scale;
+  const z1 = yBot - 4 * scale;
+  if (z1 > z0) {
+    groove((k) => {
+      for (let i = 0; i <= zigs * 2; i++) {
+        const x = (i / (zigs * 2)) * w;
+        const y = i % 2 ? z1 : z0;
+        if (i === 0) k.moveTo(x, y);
+        else k.lineTo(x, y);
+      }
+      k.stroke();
+    }, 1.6);
+  }
+  // Leaves hanging below the band, between the spout (u 0.25) and the handle (u 0.75).
+  // (Wrapped: the one at u 0 sits on the seam.)
+  for (const u of [0, 0.125, 0.375, 0.5, 0.625, 0.875]) {
+    const len = 46 * scale;
+    wrap((dx) => {
+      const x = u * w + dx;
+      groove((k) => {
+        k.moveTo(x, yBot);
+        k.lineTo(x, yBot + len);
+        for (let j = 1; j <= 5; j++) {
+          const y = yBot + (j / 6) * len;
+          const s = (1 - j / 7) * 9 * scale;
+          k.moveTo(x - s, y + s * 0.8);
+          k.lineTo(x, y);
+          k.lineTo(x + s, y + s * 0.8);
+        }
+        k.stroke();
+      }, 1.4);
+    });
+  }
+
+  // Fine grain in the colour.
+  const img = C.getImageData(0, 0, w, h);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (rnd() - 0.5) * 7;
+    img.data[i] += n;
+    img.data[i + 1] += n;
+    img.data[i + 2] += n;
+  }
+  C.putImageData(img, 0, 0);
+
+  // The height field (softened a little, as a groove has rounded edges) to a normal map.
+  const soft = canvas();
+  const S = soft.getContext("2d")!;
+  S.filter = `blur(${Math.max(0.5, 0.8 * scale)}px)`;
+  S.drawImage(height, 0, 0);
+  const px = S.getImageData(0, 0, w, h).data;
+  const field = new Float32Array(w * h);
+  for (let i = 0; i < field.length; i++) field[i] = px[i * 4] / 255;
+  const normal = heightToNormal(field, w, h, 7 * scale + 2);
+  return { color, normal, rough };
 }
 
 /**
