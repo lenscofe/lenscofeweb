@@ -1,3 +1,4 @@
+import { bagWords, typedBagWords } from "@/components/site/story/bag-words";
 import { describe, expect, it } from "vitest";
 import type { CatalogProduct } from "@/api/types";
 import {
@@ -21,6 +22,19 @@ const details: CatalogProduct["details"] = {
   brewMethods: [],
   brewGuide: [],
   gallery: [],
+  bag: {
+    underLogo: "",
+    name: "",
+    line1: "",
+    line2: "",
+    origin: "",
+    grown: "",
+    arabica: "",
+    roasted: "",
+    brewTitle: "",
+    storage: "",
+    roastedOn: "",
+  },
 };
 
 function coffee(slug: string, roast: CatalogProduct["roast"], extra: Partial<CatalogProduct> = {}) {
@@ -188,5 +202,27 @@ describe("site helpers", () => {
       { name: "Telegram", href: "https://t.me/lens_coffee" },
       { name: "TikTok", href: "https://www.tiktok.com/@lens" },
     ]);
+  });
+});
+
+describe("bagWords", () => {
+  const guji = { name: "Guji.", roastLabel: "Medium roast" };
+  it("prints the standard words when staff typed none", () => {
+    expect(typedBagWords({ line1: "", storage: " " })).toBeUndefined();
+    expect(bagWords(guji)).toMatchObject({
+      name: "Guji",
+      line1: "100% Arabica coffee",
+      line2: "Medium roast · Ethiopian coffee",
+      origin: "Ethiopia",
+    });
+  });
+  it("prints what staff typed, and leaves a dashed line off", () => {
+    const words = typedBagWords({ name: "Guji Reserve", line2: "-", line1: "" });
+    expect(words).toEqual({ name: "Guji Reserve", line2: "-" });
+    expect(bagWords({ ...guji, words })).toMatchObject({
+      name: "Guji Reserve",
+      line1: "100% Arabica coffee",
+      line2: "",
+    });
   });
 });

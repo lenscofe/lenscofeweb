@@ -1042,6 +1042,30 @@ export interface paths {
                                 /** @default  */
                                 alt: string;
                             }[];
+                            bag?: {
+                                /** @default  */
+                                underLogo: string;
+                                /** @default  */
+                                name: string;
+                                /** @default  */
+                                line1: string;
+                                /** @default  */
+                                line2: string;
+                                /** @default  */
+                                origin: string;
+                                /** @default  */
+                                grown: string;
+                                /** @default  */
+                                arabica: string;
+                                /** @default  */
+                                roasted: string;
+                                /** @default  */
+                                brewTitle: string;
+                                /** @default  */
+                                storage: string;
+                                /** @default  */
+                                roastedOn: string;
+                            };
                         };
                         bagColor: string;
                         imageKey?: string | null;
@@ -1207,6 +1231,30 @@ export interface paths {
                                 /** @default  */
                                 alt: string;
                             }[];
+                            bag?: {
+                                /** @default  */
+                                underLogo: string;
+                                /** @default  */
+                                name: string;
+                                /** @default  */
+                                line1: string;
+                                /** @default  */
+                                line2: string;
+                                /** @default  */
+                                origin: string;
+                                /** @default  */
+                                grown: string;
+                                /** @default  */
+                                arabica: string;
+                                /** @default  */
+                                roasted: string;
+                                /** @default  */
+                                brewTitle: string;
+                                /** @default  */
+                                storage: string;
+                                /** @default  */
+                                roastedOn: string;
+                            };
                         };
                         bagColor: string;
                         imageKey?: string | null;
@@ -2514,6 +2562,31 @@ export interface components {
                 /** @default  */
                 alt: string;
             }[];
+            /** @default {} */
+            bag: {
+                /** @default  */
+                underLogo: string;
+                /** @default  */
+                name: string;
+                /** @default  */
+                line1: string;
+                /** @default  */
+                line2: string;
+                /** @default  */
+                origin: string;
+                /** @default  */
+                grown: string;
+                /** @default  */
+                arabica: string;
+                /** @default  */
+                roasted: string;
+                /** @default  */
+                brewTitle: string;
+                /** @default  */
+                storage: string;
+                /** @default  */
+                roastedOn: string;
+            };
         };
         CatalogVariant: {
             /** Format: uuid */
@@ -3628,6 +3701,10 @@ export interface components {
                 productSlug: string;
                 /** @default See this coffee */
                 buttonLabel: string;
+                /** @default Coffee Arabica */
+                stageWords: string;
+                /** @default From the land of origin */
+                stageLine: string;
                 /**
                  * @default on
                  * @enum {string}
@@ -3669,6 +3746,21 @@ export interface components {
                 brewLine3: string;
                 /** @default  */
                 lineupTitle: string;
+                /**
+                 * @default on
+                 * @enum {string}
+                 */
+                chapterOrigin: "on" | "off";
+                /** @default Origin */
+                originEyebrow: string;
+                /** @default Where Arabica began */
+                originTitle: string;
+                /**
+                 * @default Arabica coffee comes from the forests of Ethiopia. It is still part of every day here, from the slow buna ceremony to the cup poured for a guest.
+                 *
+                 *     LENS roasts 100% Ethiopian Arabica in Addis Ababa, so the cup you pour tastes like the one served at home.
+                 */
+                originText: string;
                 /**
                  * @default {
                  *       "background": "auto",

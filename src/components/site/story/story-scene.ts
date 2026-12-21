@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { TypedBagWords } from "./bag-words";
 import {
   beanGeometry,
   clamp01,
@@ -56,6 +57,7 @@ export interface StoryCoffee {
   highland: boolean;
   brewMethods: string[];
   netWeight: string | null;
+  words?: TypedBagWords;
 }
 
 export interface StoryFrame {
@@ -216,6 +218,7 @@ async function build({
     highland: c.highland,
     brewMethods: c.brewMethods,
     netWeight: c.netWeight,
+    ...(c.words && { words: c.words }),
   }));
   // The bags are already painted (by the shared kit); prepare is instant for those.
   let prepared = 0;

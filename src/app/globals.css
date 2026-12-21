@@ -398,3 +398,9 @@ html[data-returning] .story-screen {
 .story-rise {
   animation: story-rise 0.5s ease both;
 }
+
+/* In the admin's live preview (/preview): the words being edited. */
+[data-editing] {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 6px;
+}

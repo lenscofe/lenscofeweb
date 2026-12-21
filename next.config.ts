@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { publicEnv } from "./src/env";
 
 /**
  * Host that serves product and homepage images (object storage).
@@ -55,7 +56,19 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        headers: [...securityHeaders, { key: "X-Frame-Options", value: "DENY" }],
+        headers: securityHeaders,
+      },
+      {
+        // No other site may show these pages inside its own…
+        source: "/((?!preview$).*)",
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
+      },
+      {
+        // …except the preview, inside our admin.
+        source: "/preview",
+        headers: [
+          { key: "Content-Security-Policy", value: `frame-ancestors ${publicEnv.adminOrigin}` },
+        ],
       },
     ];
   },

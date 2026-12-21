@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatEtb, formatGrams } from "./money";
+import { liveHref, mainNav, pageNavItems, telegramHref } from "./site";
 import { canTransition, nextStatus, statusFlow } from "./orders/status";
 
 describe("money", () => {
@@ -39,5 +40,41 @@ describe("toFormError", () => {
     ]);
     expect(r.message).toBe("Please check the highlighted fields. Your bag is empty");
     expect(r.fields?.phone).toBe("Bad phone");
+  });
+});
+
+describe("menu links", () => {
+  it("lead somewhere that exists whatever the homepage shows", () => {
+    expect(mainNav("https://t.me/x").map((i) => i.href)).toEqual([
+      "/beans",
+      "/roasts",
+      "/business",
+      "https://t.me/x",
+      "#visit-us",
+    ]);
+    // No Telegram set: no dead link.
+    expect(mainNav(null).map((i) => i.label)).not.toContain("Telegram");
+  });
+  it("send links into homepage sections to the same places, and leave the rest alone", () => {
+    expect(liveHref("/#roast", null)).toBe("/roasts");
+    expect(liveHref("#visit", null)).toBe("#visit-us");
+    expect(liveHref("/#telegram", "https://t.me/x")).toBe("https://t.me/x");
+    for (const href of ["/bag", "/#story", "/#constructor", "https://a.com/#roast", "/x#roast"])
+      expect(liveHref(href, null)).toBe(href);
+  });
+  it("find the shop's Telegram: the Mini App first, then the chat", () => {
+    expect(telegramHref({ telegramUsername: "@lens" }, "bot")).toBe("https://t.me/bot?startapp");
+    expect(telegramHref({ telegramUsername: "@lens" }, undefined)).toBe("https://t.me/lens");
+    expect(telegramHref({ telegramUsername: " " }, undefined)).toBeNull();
+  });
+  it("list a custom page that replaces a built-in one only once", () => {
+    const page = (slug: string) => ({
+      slug,
+      title: slug,
+      description: "",
+      showInNav: true,
+      navLabel: "",
+    });
+    expect(pageNavItems([page("business"), page("story")]).map((i) => i.href)).toEqual(["/story"]);
   });
 });

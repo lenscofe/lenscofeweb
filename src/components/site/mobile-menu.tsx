@@ -74,8 +74,8 @@ export function MobileMenu({ items }: { items: readonly { href: string; label: s
             </div>
             <nav aria-label="Mobile" className="flex flex-col px-8 pt-6 pb-10">
               {items.map((item) =>
-                // Section anchors stay plain links (as before); pages use client navigation.
-                item.href.includes("#") ? (
+                // Section anchors and other sites are plain links; pages use client navigation.
+                item.href.includes("#") || item.href.startsWith("https://") ? (
                   <a
                     key={item.href}
                     href={item.href}

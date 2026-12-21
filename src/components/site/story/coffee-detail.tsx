@@ -322,6 +322,7 @@ export function CoffeeDetail(props: CoffeeDetailProps) {
             <div className="grid h-full place-items-center p-8">
               <FlatBag
                 name={coffee.name}
+                words={coffee.product.details.bag}
                 bagColor={coffee.bagColor}
                 roastLabel={coffee.roastLabel}
               />
@@ -496,6 +497,7 @@ export function CoffeeDetail(props: CoffeeDetailProps) {
                       <Link href={`/beans/${c.slug}`} className="group block">
                         <FlatBag
                           name={c.name}
+                          words={c.product.details.bag}
                           bagColor={c.bagColor}
                           roastLabel={c.roastLabel}
                           className="transition-transform duration-500 group-hover:-translate-y-1"

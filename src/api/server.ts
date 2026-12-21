@@ -58,6 +58,19 @@ const EMPTY_DETAILS: CatalogProduct["details"] = {
   brewMethods: [],
   brewGuide: [],
   gallery: [],
+  bag: {
+    underLogo: "",
+    name: "",
+    line1: "",
+    line2: "",
+    origin: "",
+    grown: "",
+    arabica: "",
+    roasted: "",
+    brewTitle: "",
+    storage: "",
+    roastedOn: "",
+  },
 };
 
 /** Tolerates an API from before coffee details existed, so the site can deploy first. */
@@ -203,6 +216,49 @@ export async function getPages(): Promise<PublicPage[]> {
   if (response.status === 404) return [];
   if (!data) throw new ApiUnavailableError("/v1/pages", response.status);
   return data.pages;
+}
+
+/**
+ * Pages the menu always links to. Each shows one homepage section on its own: as staff published
+ * it when it is on the homepage, else with the wording the API gives a new one. A custom page staff
+ * make at the same address replaces it.
+ */
+const BUILT_IN_PAGES: Record<
+  string,
+  { title: string; description: string; section: LiveSection["type"]; content: object }
+> = {
+  roasts: {
+    title: "Compare roasts",
+    description: "Light, medium or dark: which LENS roast suits how you brew.",
+    section: "roast_compare",
+    content: { title: "Which roast is right for you?" },
+  },
+  business: {
+    title: "LENS for Business",
+    description: "Bulk coffee orders from 5 kg for cafés, offices and resellers.",
+    section: "business",
+    content: {
+      eyebrow: "LENS for Business",
+      title: "Your café. Our beans.",
+      text: "Bulk orders from 5kg for cafés, offices and resellers.",
+    },
+  },
+};
+export const BUILT_IN_SLUGS = Object.keys(BUILT_IN_PAGES);
+
+/** A custom page, or one of the built-in ones the menu links to; null when there is neither. */
+export async function getSitePage(
+  slug: string,
+): Promise<{ page: PublicPage; sections: LiveSection[]; builtIn?: true } | null> {
+  const custom = await getPage(slug);
+  if (custom || !Object.hasOwn(BUILT_IN_PAGES, slug)) return custom;
+  const { title, description, section: type, content } = BUILT_IN_PAGES[slug];
+  const published = (await getHomeSections()).find((s) => s.type === type);
+  return {
+    page: { slug, title, description, showInNav: false, navLabel: "" },
+    sections: [published ?? withDesign({ id: slug, type, content } as LiveSection)],
+    builtIn: true,
+  };
 }
 
 /** A published custom page and its sections, or null when it doesn't exist or isn't published. */

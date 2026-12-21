@@ -7,7 +7,8 @@ import { bagInfoFor, storyCoffee } from "@/components/site/story/coffee-data";
 import { LoadingScreen } from "@/components/site/story/story-loader";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
-import { pageNavItems } from "@/lib/site";
+import { publicEnv } from "@/env";
+import { pageNavItems, telegramHref } from "@/lib/site";
 
 /**
  * Pages render at request time from cached API data (see src/api/server.ts), so the build never
@@ -29,7 +30,14 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <Suspense fallback={<SiteHeader announcement={null} />}>
+      <Suspense
+        fallback={
+          <SiteHeader
+            announcement={null}
+            telegram={telegramHref({ telegramUsername: "" }, publicEnv.telegramBotUsername)}
+          />
+        }
+      >
         <Header />
       </Suspense>
       <main id="main">{children}</main>
@@ -47,10 +55,12 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
 
 async function Header() {
   await connection();
-  const [{ announcement }, pages] = await Promise.all([getShopSettings(), getPages()]);
+  const [settings, pages] = await Promise.all([getShopSettings(), getPages()]);
+  const { announcement } = settings;
   return (
     <SiteHeader
       announcement={announcement.enabled && announcement.text ? announcement.text : null}
+      telegram={telegramHref(settings, publicEnv.telegramBotUsername)}
       pages={pageNavItems(pages)}
     />
   );

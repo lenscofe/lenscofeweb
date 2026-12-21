@@ -2,18 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { getCatalog, getPage, getShopSettings } from "@/api/server";
+import { getCatalog, getShopSettings, getSitePage } from "@/api/server";
 import { SectionRenderer } from "@/components/site/section-renderer";
+import { BusinessStory } from "@/components/site/story/business-story";
+import { storyCoffee } from "@/components/site/story/coffee-data";
+import { RoastStory } from "@/components/site/story/roast-story";
 import { publicEnv } from "@/env";
 
 /**
- * Custom pages made in the admin (e.g. /story). Static routes (bag, beans, order) win over this
- * one, and the API reserves those slugs, so the two never collide.
+ * Custom pages made in the admin (e.g. /story), and the built-in /roasts and /business
+ * (drawn in the homepage story's style). Static routes (bag, beans, order) win over this one, and
+ * the API reserves those slugs, so the two never collide.
  */
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   await connection();
   const { slug } = await params;
-  const result = await getPage(slug);
+  const result = await getSitePage(slug);
   if (!result) return { title: "Page not found" };
   const { page } = result;
   return {
@@ -35,8 +39,18 @@ export default function CustomPage({ params }: PageProps<"/[slug]">) {
 async function Page({ params }: Pick<PageProps<"/[slug]">, "params">) {
   await connection();
   const { slug } = await params;
-  const result = await getPage(slug);
+  const result = await getSitePage(slug);
   if (!result) notFound();
+
+  if (result.builtIn) {
+    const coffees = (await getCatalog()).map(storyCoffee);
+    const [section] = result.sections;
+    if (section.type === "business")
+      return <BusinessStory content={section.content} coffees={coffees} />;
+    // (With no coffee on sale there is nothing to stand on the stage: the plain section below.)
+    if (section.type === "roast_compare" && coffees.length > 0)
+      return <RoastStory title={section.content.title} coffees={coffees} />;
+  }
 
   // Only fetch the catalogue when a section needs it (product tiles, bulk-order coffee list,
   // the 3D bag).
