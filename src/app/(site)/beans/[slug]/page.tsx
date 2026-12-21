@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCatalog, getProductBySlug } from "@/api/server";
@@ -21,10 +21,14 @@ import {
 const ROAST = { light: "Light roast", medium: "Medium roast", dark: "Dark roast" } as const;
 const BUY_PANEL_ID = "buy";
 
+/** Coffees that were renamed: the old address leads to the new one (unless it is in use again). */
+const RENAMED = new Map([["espresso", "nekemte"]]);
+
 export async function generateMetadata({ params }: PageProps<"/beans/[slug]">): Promise<Metadata> {
   await connection();
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const product =
+    (await getProductBySlug(slug)) ?? (await getProductBySlug(RENAMED.get(slug) ?? slug));
   if (!product) return { title: "Coffee not found" };
   return {
     title: `${product.name} — ${ROAST[product.roast]}`,
@@ -46,7 +50,11 @@ async function Product({ params }: Pick<PageProps<"/beans/[slug]">, "params">) {
   await connection();
   const { slug } = await params;
   const [product, catalog] = await Promise.all([getProductBySlug(slug), getCatalog()]);
-  if (!product) notFound();
+  if (!product) {
+    const renamed = RENAMED.get(slug);
+    if (renamed && catalog.some((p) => p.slug === renamed)) redirect(`/beans/${renamed}`);
+    notFound();
+  }
 
   const { details } = product;
   const facts = [
