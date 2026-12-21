@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { PublicPage, ShopSettings } from "@/api/types";
 import { Wordmark } from "@/components/brand/glyph";
 import { publicEnv } from "@/env";
-import { socialLinks, type Social } from "@/lib/site";
+import { liveHref, socialLinks, telegramHref, VISIT_ID, type Social } from "@/lib/site";
 import { OpenNow } from "./open-now";
 
 const LINK =
@@ -33,15 +33,6 @@ function FooterLink({
   );
 }
 
-/** Where the footer's big button goes: the staff-set link, else the Telegram Mini App, else the Telegram chat. */
-function ctaHref(settings: ShopSettings): string | null {
-  if (settings.footer.buttonHref) return settings.footer.buttonHref;
-  if (publicEnv.telegramBotUsername)
-    return `https://t.me/${publicEnv.telegramBotUsername}?startapp`;
-  const user = settings.telegramUsername.trim().replace(/^@/, "");
-  return user ? `https://t.me/${user}` : null;
-}
-
 /**
  * The site footer. Its text, button, link columns and switches come from shop settings
  * (admin → Website → Footer); address, hours, phone and socials come from Shop info.
@@ -55,7 +46,9 @@ export function SiteFooter({
 }) {
   const f = settings.footer;
   const socials = f.showSocials ? socialLinks(settings) : [];
-  const href = f.buttonLabel ? ctaHref(settings) : null;
+  const telegram = telegramHref(settings, publicEnv.telegramBotUsername);
+  // The big button: the staff-set link, else the shop's Telegram.
+  const href = f.buttonLabel ? (f.buttonHref ? liveHref(f.buttonHref, telegram) : telegram) : null;
   const columns = f.columns.filter((c) => c.links.length > 0);
   const aboutPages = f.showPages ? pages : [];
   const address = settings.address ? `${settings.address}, ${settings.city}` : settings.city;
@@ -89,7 +82,7 @@ export function SiteFooter({
             )}
           </div>
 
-          <div className="flex flex-col gap-3 md:pt-3">
+          <div id={VISIT_ID} className="flex scroll-mt-24 flex-col gap-3 md:pt-3">
             <p className="text-[13px] font-semibold tracking-[0.14em] text-[#d9bb7c] uppercase">
               Visit
             </p>
@@ -124,7 +117,7 @@ export function SiteFooter({
               <FooterColumn key={`${col.title}-${i}`} title={col.title}>
                 {col.links.map((l, j) => (
                   <li key={`${l.href}-${j}`}>
-                    <FooterLink href={l.href} className={LINK}>
+                    <FooterLink href={liveHref(l.href, telegram)} className={LINK}>
                       {l.label}
                     </FooterLink>
                   </li>

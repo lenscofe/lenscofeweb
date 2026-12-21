@@ -4,12 +4,12 @@ The public website for **LENS Coffee** (`lenscoffee.et`), a roaster in Addis Aba
 
 All data comes from the [LENS API](https://github.com/lenscofe/backend). This app has no database and no secrets apart from the shared cache-refresh key.
 
-| | |
-|---|---|
-| Framework | Next.js 16.5 (App Router, Cache Components, Turbopack), React 19.3, TypeScript |
-| Styling | Tailwind CSS 4.3 |
-| API client | `openapi-fetch`, with types generated from the API's `openapi.json` |
-| Tests | Vitest |
+|            |                                                                                |
+| ---------- | ------------------------------------------------------------------------------ |
+| Framework  | Next.js 16.5 (App Router, Cache Components, Turbopack), React 19.3, TypeScript |
+| Styling    | Tailwind CSS 4.3                                                               |
+| API client | `openapi-fetch`, with types generated from the API's `openapi.json`            |
+| Tests      | Vitest                                                                         |
 
 ## Quick start
 
@@ -43,22 +43,23 @@ LENS API ──► POST /api/revalidate  (when data changes: refresh the cache)
 
 ## Environment
 
-| Variable | When | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | build | Canonical URL, sitemap, metadata |
-| `NEXT_PUBLIC_API_URL` | build | API address used by browsers |
-| `NEXT_PUBLIC_MEDIA_URL` | build | Image host allowed by `next/image` (the object storage bucket) |
-| `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | build | "Order on Telegram" links |
-| `API_URL` | runtime | Server-side API address, e.g. `http://api:4000` in Docker. Defaults to `NEXT_PUBLIC_API_URL` |
-| `REVALIDATE_SECRET` | runtime | Shared with the API, which uses it to trigger cache refreshes |
+| Variable                            | When    | Purpose                                                                                                      |
+| ----------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`              | build   | Canonical URL, sitemap, metadata                                                                             |
+| `NEXT_PUBLIC_API_URL`               | build   | API address used by browsers                                                                                 |
+| `NEXT_PUBLIC_MEDIA_URL`             | build   | Image host allowed by `next/image` (the object storage bucket)                                               |
+| `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | build   | "Order on Telegram" links                                                                                    |
+| `NEXT_PUBLIC_ADMIN_URL`             | build   | The admin, the only site allowed to show `/preview` (its live preview). Default `https://admin.lenscofe.com` |
+| `API_URL`                           | runtime | Server-side API address, e.g. `http://api:4000` in Docker. Defaults to `NEXT_PUBLIC_API_URL`                 |
+| `REVALIDATE_SECRET`                 | runtime | Shared with the API, which uses it to trigger cache refreshes                                                |
 
 ## Scripts
 
-| Command | Purpose |
-|---|---|
+| Command                           | Purpose                                  |
+| --------------------------------- | ---------------------------------------- |
 | `npm run dev` / `build` / `start` | Develop, build, run the production build |
-| `npm run check` | Typecheck, lint and tests |
-| `npm run api:types` | Regenerate API types from `openapi.json` |
+| `npm run check`                   | Typecheck, lint and tests                |
+| `npm run api:types`               | Regenerate API types from `openapi.json` |
 
 ## Project layout
 

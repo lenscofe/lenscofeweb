@@ -20,7 +20,7 @@ import { StoryLoader } from "./story-loader";
 import { useMedia, useWebgl, washStyle } from "./hooks";
 import type { BagFact } from "./bag";
 import { lineupLayout } from "./layout";
-import { smallestBag } from "./print-art";
+import { bagWords, type TypedBagWords } from "./bag-words";
 import { CEREMONY_WASH, MIST_WASH, bagPrint, washFor, type Wash } from "./palette";
 import type { StoryScene } from "./story-scene";
 import {
@@ -53,6 +53,19 @@ const ROAST_NAME = { light: "Light", medium: "Medium", dark: "Dark" } as const;
 const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
 const clean = (s: string) => s.trim().replace(/\.+$/, "");
+
+/** The stage's big words, whichever coffee is in front (its own name is in the small line). */
+export interface StageWords {
+  /** The first word stands on its own line. */
+  words: string;
+  /** The line under them. */
+  line: string;
+}
+/** Used when the admin hasn't set them (they match the admin's defaults). */
+export const DEFAULT_STAGE: StageWords = {
+  words: "Coffee Arabica",
+  line: "From the land of origin",
+};
 
 /** How long a chosen bag takes to open and draw the visitor in, before its page opens (ms). */
 const OPEN_MS = 1700;
@@ -95,6 +108,7 @@ export function StoryStage({
   text,
   buttonLabel,
   hidden = [],
+  stage = DEFAULT_STAGE,
   brew = DEFAULT_BREW,
   lineupTitle = "",
 }: {
@@ -105,12 +119,15 @@ export function StoryStage({
   buttonLabel: string;
   /** Chapters switched off in the admin (skipped). */
   hidden?: ChapterName[];
+  /** The stage's big words and the line under them. */
+  stage?: StageWords;
   /** The ceremony's words: a line above, and each step's word and line. */
   brew?: BrewWords;
   /** The lineup's heading; empty = "Four coffees. One roastery." from the count. */
   lineupTitle?: string;
 }) {
   const n = coffees.length;
+  const [stageFirst, ...stageRest] = stage.words.trim().split(/\s+/);
   const facts = Math.max(0, ...coffees.map((c) => c.facts.length));
   const hiddenKey = hidden.join(",");
   const tl = useMemo(
@@ -403,16 +420,9 @@ export function StoryStage({
         canvas.addEventListener("webglcontextlost", onLost);
         shared = got;
         const sceneCoffees = coffees.map((c) => ({
-          name: c.name,
+          ...bagInfoFor(c),
           roast: c.roast,
-          roastLabel: c.roastLabel,
-          bagColor: c.bagColor,
           notes: c.notes,
-          facts: c.facts,
-          process: c.product.process ?? "",
-          highland: Boolean(c.product.altitude?.trim()),
-          brewMethods: c.brewMethods,
-          netWeight: smallestBag(c.product),
         }));
         sceneKey = JSON.stringify(["story", sceneCoffees, fontFamily, isPhone, hiddenKey]);
         // Back on a page seen before: its story is still built.
@@ -773,6 +783,7 @@ export function StoryStage({
       >
         <div
           ref={frameRef}
+          data-story-frame
           tabIndex={-1}
           onFocusCapture={(e) => {
             // Keyboard focus anywhere in the story stops the turning (the toggle itself excepted).
@@ -814,14 +825,15 @@ export function StoryStage({
             }}
           />
 
-          {/* The coffee's name, huge and faint, behind everything. */}
+          {/* "Coffee Arabica", huge and faint, behind everything (in the storm the 3D
+            letters say it instead). */}
           <p
             aria-hidden
-            data-active={chapter === "step" || chapter === "facts" || chapter === "storm"}
-            key={coffee.slug}
-            className="story-step story-giant pointer-events-none absolute top-1/2 left-1/2 text-[clamp(150px,30vw,520px)] leading-[0.8] font-extrabold tracking-[-0.07em] whitespace-nowrap text-(--ink)"
+            data-active={chapter === "step" || chapter === "facts"}
+            className="story-step story-giant pointer-events-none absolute top-1/2 left-1/2 text-center text-[clamp(72px,min(24vw,44svh),440px)] leading-[0.8] font-extrabold tracking-[-0.07em] whitespace-nowrap text-(--ink)"
           >
-            {name}
+            {stageFirst} <br />
+            {stageRest.join(" ")}
           </p>
 
           {/* Fine grain over the colour, like film. */}
@@ -927,7 +939,7 @@ export function StoryStage({
             className="absolute bottom-[calc(0.25rem+var(--lift,0)*1px)] left-1/2 -translate-x-1/2 min-[1080px]:hidden md:right-9 md:left-auto md:translate-x-0 [@media(min-width:768px)_and_(max-height:599px)]:hidden"
           />
 
-          {/* Step out: the coffee itself. */}
+          {/* Step out: "Coffee Arabica", and the coffee itself in the lines round it. */}
           <div
             data-active={chapter === "step"}
             style={{ "--td": `var(--t-step)` } as CSSProperties}
@@ -935,13 +947,20 @@ export function StoryStage({
           >
             <div className="max-w-[min(460px,40vw)] max-md:max-w-none">
               <p className="text-[14px] font-medium text-(--soft)">
-                {pad(selected + 1)} / {pad(n)} · {coffee.roastLabel}
+                {pad(selected + 1)} / {pad(n)} ·{" "}
+                <span className="font-semibold text-(--ink)">{name}</span> · {coffee.roastLabel}
               </p>
-              <p className="mt-2 text-[clamp(56px,min(9vw,15svh),148px)] leading-[0.88] font-extrabold tracking-[-0.06em]">
-                {name}.
+              <p className="mt-2 text-[clamp(46px,min(8vw,13svh),132px)] leading-[0.86] font-extrabold tracking-[-0.06em]">
+                {stageFirst} <br />
+                {stageRest.join(" ")}
               </p>
+              {stage.line && (
+                <p className="mt-3 text-[clamp(19px,min(2vw,3.4svh),30px)] leading-tight font-medium tracking-[-0.02em]">
+                  {stage.line}
+                </p>
+              )}
               {coffee.tagline && (
-                <p className="mt-4 text-[19px] leading-snug font-medium">{coffee.tagline}</p>
+                <p className="mt-3 text-[17px] leading-snug text-(--soft)">{coffee.tagline}</p>
               )}
               {coffee.taste.length > 0 && (
                 <dl className="mt-6 hidden max-w-[320px] gap-2.5 md:grid">
@@ -1073,6 +1092,7 @@ export function StoryStage({
                 <button
                   key={c.slug}
                   type="button"
+                  data-leaves-page
                   aria-label={`${clean(c.name)}, ${c.roastLabel}. Open`}
                   // Not `disabled`: that would drop keyboard focus to the page while it opens.
                   aria-disabled={opening >= 0}
@@ -1255,7 +1275,12 @@ function StoryStill({
                   </span>
                 </Link>
               </div>
-              <FlatBag name={c.name} bagColor={c.bagColor} roastLabel={c.roastLabel} />
+              <FlatBag
+                name={c.name}
+                words={c.product.details.bag}
+                bagColor={c.bagColor}
+                roastLabel={c.roastLabel}
+              />
             </div>
           </div>
         );
@@ -1289,14 +1314,18 @@ export function FlatBag({
   name,
   bagColor,
   roastLabel,
+  words: typed,
   className = "",
 }: {
   name: string;
   bagColor: string;
   roastLabel: string;
+  /** The words staff changed on this coffee's bag. */
+  words?: TypedBagWords;
   className?: string;
 }) {
   const print = bagPrint(bagColor);
+  const words = bagWords({ name, roastLabel, words: typed });
   return (
     <div
       aria-hidden
@@ -1305,9 +1334,11 @@ export function FlatBag({
     >
       <span className="absolute inset-x-0 top-[7%] h-px bg-current opacity-60" />
       <Wordmark className="text-[clamp(28px,4vw,44px)]" />
-      <span className="mt-3 text-[11px] font-medium tracking-[0.5em]">COFFEE</span>
+      <span className="mt-3 text-center text-[11px] font-medium tracking-[0.5em]">
+        {words.underLogo.toUpperCase()}
+      </span>
       <span className="mt-6 text-center text-[17px] font-bold tracking-[0.12em]">
-        {clean(name).toUpperCase()}
+        {words.name.toUpperCase()}
       </span>
       <span className="mt-1 text-[11px] tracking-[0.18em] opacity-80">
         {roastLabel.toUpperCase()}

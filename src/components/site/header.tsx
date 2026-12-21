@@ -1,26 +1,21 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/glyph";
-import type { NavItem } from "@/lib/site";
+import { mainNav, type NavItem } from "@/lib/site";
 import { CartButton } from "./cart-button";
 import { MobileMenu } from "./mobile-menu";
 
-export const NAV = [
-  { href: "/beans", label: "Beans" },
-  { href: "/#roast", label: "Compare roasts" },
-  { href: "/#business", label: "Business" },
-  { href: "/#telegram", label: "Telegram" },
-  { href: "/#visit", label: "Visit" },
-] as const;
-
 export function SiteHeader({
   announcement,
+  telegram,
   pages = [],
 }: {
   announcement: string | null;
+  /** Where the Telegram link goes; null = no Telegram set, no link. */
+  telegram: string | null;
   /** Published custom pages shown after the fixed items. */
   pages?: NavItem[];
 }) {
-  const items: NavItem[] = [...NAV, ...pages];
+  const items: NavItem[] = [...mainNav(telegram), ...pages];
   return (
     <>
       {announcement && (

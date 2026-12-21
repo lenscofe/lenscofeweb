@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { beanGeometry, clamp01, hash, paperNormalMap, smooth, stageBeanMaterial } from "./bean";
 import { cachedCanvas, keepArt, takeArt } from "./art-cache";
+import { bagWords, type TypedBagWords } from "./bag-words";
 import { bagPrint, type BagPrint } from "./palette";
 import {
   beanWindow,
@@ -54,6 +55,8 @@ export interface BagInfo {
   brewMethods: string[];
   /** Its smallest bag, e.g. "250 g" (null: not printed). */
   netWeight: string | null;
+  /** The words staff changed on this bag (see bag-words.ts); left out when none. */
+  words?: TypedBagWords;
 }
 
 // A tall, slim stand-up pouch.
@@ -373,7 +376,7 @@ function bagTextures(
   const W = 1200;
   const H = Math.round(W * BODY_H); // the front panel's proportions
   const SW = Math.round(W * BAG_D); // a side panel
-  const name = bag.name.trim().replace(/\.+$/, "");
+  const words = bagWords(bag);
   const facts = bag.facts.slice(0, 4);
   /** Gold: a soft sweep on the colour map, one flat value on the surface map. */
   const gold = (
@@ -394,11 +397,19 @@ function bagTextures(
     size: number,
     track = 0,
     align: CanvasTextAlign = "center",
+    /** Longer words are set smaller, to fit. */
+    maxWidth = W - 160,
   ) => {
     ctx.font = `${weight} ${size}px ${font}`;
     ctx.textAlign = align;
     ctx.textBaseline = "alphabetic";
     spacing(ctx, track);
+    const wide = ctx.measureText(str).width / maxWidth;
+    if (wide > 1) {
+      track /= wide;
+      ctx.font = `${weight} ${size / wide}px ${font}`;
+      spacing(ctx, track);
+    }
     // Letter spacing adds a space after the last letter too: centre the letters themselves.
     ctx.fillText(str, align === "center" ? x + track / 2 : x, y);
     spacing(ctx, 0);
@@ -424,10 +435,10 @@ function bagTextures(
       zipLine(ctx, g, W);
       drawWordmark(ctx, W / 2, 540, 232, g, paper, font);
       ctx.fillStyle = g;
-      text(ctx, "COFFEE", W / 2, 760, 500, 64, 44);
-      text(ctx, name.toUpperCase(), W / 2, 900, 700, 84, 10);
-      text(ctx, "100% ARABICA COFFEE", W / 2, 990, 500, 38, 5);
-      text(ctx, `${bag.roastLabel.toUpperCase()} · ETHIOPIAN COFFEE`, W / 2, 1046, 500, 38, 5);
+      text(ctx, words.underLogo.toUpperCase(), W / 2, 760, 500, 64, 44);
+      text(ctx, words.name.toUpperCase(), W / 2, 900, 700, 84, 10);
+      text(ctx, words.line1.toUpperCase(), W / 2, 990, 500, 38, 5);
+      text(ctx, words.line2.toUpperCase(), W / 2, 1046, 500, 38, 5);
       ctx.fillRect(W / 2 - 120, 1100, 240, 2);
       beanWindow(ctx, W, H, beans, foil, `rgb(0,${ROUGH_PHOTO},0)`, print.body);
       swooshes(ctx, W, H, g);
@@ -436,8 +447,10 @@ function bagTextures(
         text(ctx, "NET WT.", 90, H - 168, 500, 34, 3, "left");
         text(ctx, bag.netWeight, 90, H - 112, 600, 48, 2, "left");
       }
-      text(ctx, "PRODUCT OF", W - 90, H - 168, 500, 30, 3, "right");
-      text(ctx, "ETHIOPIA", W - 90, H - 116, 600, 44, 4, "right");
+      if (words.origin) {
+        text(ctx, "PRODUCT OF", W - 90, H - 168, 500, 30, 3, "right");
+        text(ctx, words.origin.toUpperCase(), W - 90, H - 116, 600, 44, 4, "right", 440);
+      }
       ctx.restore();
     },
     films.front,
@@ -459,7 +472,7 @@ function bagTextures(
         // Where the gusset folds in at the top the panel is narrow: the logo sits lower.
         drawWordmark(ctx, SW / 2, 760, 96, g, paper, font);
         ctx.fillStyle = g;
-        text(ctx, "COFFEE", SW / 2, 850, 500, 30, 18);
+        text(ctx, words.underLogo.toUpperCase(), SW / 2, 850, 500, 30, 18, "center", 340);
         if (mirror) {
           ctx.translate(SW, 0);
           ctx.scale(-1, 1);
@@ -484,17 +497,9 @@ function bagTextures(
       if (foil) return;
       paintZipAndNotches(ctx, W, H);
       ctx.fillStyle = soft;
-      text(
-        ctx,
-        "Keep in a cool, dry place. Seal tightly after opening.",
-        W / 2,
-        layout.storage,
-        400,
-        30,
-        1,
-      );
+      text(ctx, words.storage, W / 2, layout.storage, 400, 30, 1);
       // The flag is printed in colour, next to "Product of Ethiopia".
-      ethiopianFlag(ctx, W / 2 + 170, layout.origin - 30, 64);
+      if (/^ethiopia$/i.test(words.origin)) ethiopianFlag(ctx, W / 2 + 170, layout.origin - 30, 64);
     },
     (ctx, ink, paper, foil) => {
       ctx.save();
@@ -503,7 +508,7 @@ function bagTextures(
       drawWordmark(ctx, W / 2, 230, 120, g, paper, font);
       ctx.fillStyle = g;
       ctx.strokeStyle = g;
-      text(ctx, "COFFEE", W / 2, 330, 500, 36, 24);
+      text(ctx, words.underLogo.toUpperCase(), W / 2, 330, 500, 36, 24);
       const inner = W - 300;
       facts.forEach((row, i) => {
         const cy = (1 - factRowV(i, facts.length)) * H;
@@ -518,13 +523,13 @@ function bagTextures(
       ctx.fillRect(150, layout.icons - 110, inner, 2);
       // What this coffee is, as icons.
       const marks: [IconName, string][] = [];
-      if (bag.highland) marks.push(["mountain", "Highland grown"]);
-      marks.push(["bean", "100% Arabica"]);
+      if (bag.highland && words.grown) marks.push(["mountain", words.grown]);
+      if (words.arabica) marks.push(["bean", words.arabica]);
       if (bag.process.trim()) marks.push([processIcon(bag.process), bag.process.trim()]);
-      marks.push(["flame", "Roasted in Addis"]);
+      if (words.roasted) marks.push(["flame", words.roasted]);
       row(ctx, marks, layout.icons, ink, foil, g);
       if (bag.brewMethods.length > 0) {
-        text(ctx, "BREWING SUGGESTION", W / 2, layout.brewTitle, 600, 32, 5);
+        text(ctx, words.brewTitle.toUpperCase(), W / 2, layout.brewTitle, 600, 32, 5);
         row(
           ctx,
           bag.brewMethods.slice(0, 4).map((m) => [brewIcon(m), m.trim()] as [IconName, string]),
@@ -535,14 +540,21 @@ function bagTextures(
         );
       }
       ctx.fillRect(W / 2 - 160, layout.storage - 70, 320, 2);
-      text(ctx, "Product of Ethiopia", W / 2 - 40, layout.origin, 600, 36, 1);
+      if (words.origin) {
+        // (Moved over for the flag, which only Ethiopia has.)
+        const flag = /^ethiopia$/i.test(words.origin) ? 40 : 0;
+        text(ctx, `Product of ${words.origin}`, W / 2 - flag, layout.origin, 600, 36, 1);
+      }
       // A label box for the barcode, and the box the roast date is stamped into.
       ctx.lineWidth = 2;
       ctx.strokeRect(150, H - 250, 330, 120);
       const bw = 300;
       const bx = W - 150 - bw;
-      ctx.strokeRect(bx, H - 250, bw, 120);
-      text(ctx, "ROASTED ON", bx + 18, H - 212, 600, 24, 2, "left");
+      if (words.roastedOn) {
+        ctx.strokeRect(bx, H - 250, bw, 120);
+        const label = words.roastedOn.toUpperCase();
+        text(ctx, label, bx + 18, H - 212, 600, 24, 2, "left", bw - 36);
+      }
       ctx.restore();
     },
     films.back,
@@ -564,7 +576,7 @@ function bagTextures(
       const x = W / 2 + (i - (n - 1) / 2) * step;
       icon(ctx, name, x, y, 92, ink);
       ctx.fillStyle = g;
-      fitFont(ctx, label, 500, 30, 20, step - 20, font);
+      fitFont(ctx, label, 500, 30, 10, step - 20, font);
       ctx.textAlign = "center";
       ctx.fillText(label, x, y + 92);
     });
@@ -882,6 +894,8 @@ export interface BagKit {
   light(dir: THREE.Vector3): void;
   /** Free one bag's own pieces (its drops and bean heap); its shared materials stay. */
   unmake(bag: THREE.Group): void;
+  /** Forget a coffee's bag and free its materials (none of its bags may be drawn any more). */
+  forget(info: BagInfo): void;
   /** Send every prepared coffee's textures to the GPU now (not when a bag first shows). */
   warm(renderer: THREE.WebGLRenderer): void;
   dispose(): void;
@@ -1003,7 +1017,10 @@ export function createBagKit(
     heapMat,
     ...(beanTex ? [beanTex] : []),
   ];
-  const looks = new Map<string, { mats: THREE.Material[]; variant: number }>();
+  const looks = new Map<
+    string,
+    { mats: THREE.Material[]; variant: number; own: { dispose(): void }[] }
+  >();
   const vV = 0.82;
   const slope = (frontZ(vV + 0.01) - frontZ(vV - 0.01)) / (BODY_H * 0.02);
 
@@ -1107,10 +1124,13 @@ export function createBagKit(
       ringMat,
       valveTop,
     ];
-    for (const m of mats) disposables.push(m);
-    for (const f of [t.front, t.side, t.left, t.back]) disposables.push(f.map, f.metalnessMap);
-    looks.set(key, { mats, variant });
-    return { mats, variant };
+    const own = [
+      ...mats.filter((m) => m !== beanTop),
+      ...[t.front, t.side, t.left, t.back].flatMap((f) => [f.map, f.metalnessMap]),
+    ];
+    const made = { mats, variant, own };
+    looks.set(key, made);
+    return made;
   }
 
   return {
@@ -1211,6 +1231,11 @@ export function createBagKit(
       (bag.userData.open as { heap: THREE.InstancedMesh | null } | undefined)?.heap?.dispose();
       bag.removeFromParent();
     },
+    forget(info) {
+      const key = JSON.stringify(info);
+      for (const d of looks.get(key)?.own ?? []) d.dispose();
+      looks.delete(key);
+    },
     warm(renderer) {
       const seen = new Set<THREE.Texture>();
       for (const { mats } of looks.values()) {
@@ -1222,6 +1247,7 @@ export function createBagKit(
     },
     dispose() {
       for (const d of disposables) d.dispose();
+      for (const { own } of looks.values()) for (const d of own) d.dispose();
       looks.clear();
     },
   };

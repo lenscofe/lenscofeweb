@@ -368,7 +368,12 @@ export function BeansLineup({ coffees }: { coffees: StoryStageCoffee[] }) {
             {coffees.map((c) => (
               <li key={c.slug}>
                 <Link href={`/beans/${c.slug}`} className="group block">
-                  <FlatBag name={c.name} bagColor={c.bagColor} roastLabel={c.roastLabel} />
+                  <FlatBag
+                    name={c.name}
+                    words={c.product.details.bag}
+                    bagColor={c.bagColor}
+                    roastLabel={c.roastLabel}
+                  />
                   <p className="mt-4 text-[19px] font-semibold">{clean(c.name)}</p>
                   <p className="text-[14px] text-[#1d1d1f]/60">
                     {c.roastLabel}

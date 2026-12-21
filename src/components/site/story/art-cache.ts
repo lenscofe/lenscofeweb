@@ -169,9 +169,15 @@ export function takeArt(key: string, width: number, height: number): HTMLCanvasE
   return ctx ? canvas : null;
 }
 
+let drafts = false;
+/** From now on nothing painted is stored: the admin's preview paints a new bag as staff type. */
+export function paintingDrafts() {
+  drafts = true;
+}
+
 /** Store a freshly painted picture for later visits (a snapshot: the canvas may change after). */
 export function keepArt(key: string, canvas: HTMLCanvasElement) {
-  if (!available() || workerFailed) return;
+  if (drafts || !available() || workerFailed) return;
   const address = addressOf(key);
   used.add(address);
   if (saved.has(address)) return;

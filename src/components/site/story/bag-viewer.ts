@@ -50,6 +50,8 @@ export async function createBagViewer(opts: {
   isStale?: () => boolean;
   /** How far the build has got, 0…1 (for the loading bean). */
   onProgress?: (done: number) => void;
+  /** Leave the last picture on the canvas while this builds (the admin's preview). */
+  keepPicture?: boolean;
 }): Promise<BagViewer> {
   const { shared, bags, phone, isStale, onProgress } = opts;
   const report = (done: number) => onProgress?.(Math.min(1, Math.max(0, done)));
@@ -125,8 +127,16 @@ export async function createBagViewer(opts: {
       width = Math.max(1, r.width);
       height = Math.max(1, r.height);
       // The pixel ratio the device can keep smooth (see Quality in shared-3d.ts).
-      renderer.setPixelRatio(shared.quality.dpr);
-      renderer.setSize(width, height, false);
+      const { dpr } = shared.quality;
+      // (Sizing a canvas clears it, even to the size it already has.)
+      const same =
+        opts.keepPicture &&
+        canvas.width === Math.floor(width * dpr) &&
+        canvas.height === Math.floor(height * dpr);
+      if (!same) {
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(width, height, false);
+      }
       dist = height / 2 / Math.tan((15 * Math.PI) / 180);
       camera.aspect = width / height;
       camera.near = dist * 0.05;

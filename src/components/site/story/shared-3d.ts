@@ -159,6 +159,13 @@ async function getSharedOnce(opts: {
 
 const key = (b: BagInfo) => JSON.stringify(b);
 
+/** Free a bag no longer wanted (the admin's preview: its words changed). */
+export function forgetBag(shared: Shared3D, info: BagInfo) {
+  if (current?.value !== shared) return;
+  shared.kit.forget(info);
+  current.prepared.delete(key(info));
+}
+
 /** A real photo: every pixel solid (an empty read-back from a lost context is all clear). */
 function photoLooksRight(photo: HTMLCanvasElement | null) {
   if (!photo) return true; // (No 2D canvas: the window is simply empty, as before.)
