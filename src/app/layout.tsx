@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · LENS Coffee",
   },
   description:
-    "Single-origin Ethiopian whole-bean coffee from Yirgacheffe, Guji and Sidama. Roasted in small batches in Addis Ababa. Delivery or pickup, order online or on Telegram.",
+    "Single-origin Ethiopian whole-bean coffee from Yirgacheffe, Guji, Sidama and Nekemte. Roasted in small batches in Addis Ababa. Delivery or pickup, order online or on Telegram.",
   openGraph: { type: "website", siteName: "LENS Coffee", locale: "en_ET" },
   icons: { icon: "/icon.svg" },
 };

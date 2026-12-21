@@ -16,7 +16,7 @@ const ROASTS = {
   },
   Dark: {
     note: "Built for espresso and milk drinks. Rich, bold and heavy-bodied.",
-    specs: ["Low", "Chocolatey", "Espresso", "House blend"],
+    specs: ["Low", "Chocolatey", "Espresso", "Nekemte"],
   },
 } as const;
 const LABELS = ["Acidity", "Flavour", "Best for", "Try"];
